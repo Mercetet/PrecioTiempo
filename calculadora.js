@@ -75,7 +75,7 @@ function describirHorario({ estado, minutos }, precio) {
 function mostrarPago(titulo, precio, { minutos, pago }, aviso = "") {
   porId("titulo-pago").textContent = titulo;
   porId("total-pago").innerHTML = `
-    <p class="cifras por-hora"><span><strong>${pesos(pago)}</strong></span></p>
+    <p class="cifras"><span><strong style="--largo: ${pesos(pago).length}">${pesos(pago)}</strong></span></p>
     <p class="detalle">Son ${escribirDuracion(minutos)} de trabajo, a ${pesos(precio)} la hora.</p>
     ${aviso && `<p class="aviso-pago">${aviso}</p>`}`;
 }
