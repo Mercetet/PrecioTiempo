@@ -32,7 +32,7 @@
       <img src="icono.png" alt="CoinBite" width="350" height="362" />
       <div>
         <h1 id="titulo">¡Chau gastos hormiga!</h1>
-        <p id="bajada">Mirá cuánto trabajo te cuesta un gasto chico que repetís.</p>
+        <p id="bajada">Mirá cuánto trabajo te cuestan los gastos chicos que repetís.</p>
       </div>
     </header>
 
@@ -68,26 +68,10 @@
         </fieldset>
 
         <fieldset id="gasto">
-          <legend>Tu gasto hormiga</legend>
-          <div class="campo">
-            <label for="producto">¿Cuánto vale?</label>
-            <p class="ayuda" id="ayuda-producto">Un café, un snack, un taxi, cigarrillos…</p>
-            <div class="entrada pesos">
-              <input type="number" id="producto" inputmode="decimal" min="0" step="any" placeholder="5000" aria-describedby="ayuda-producto error-producto" />
-            </div>
-            <p class="error" id="error-producto"></p>
-          </div>
-          <div class="campo">
-            <label for="repeticion">¿Cuántas veces al mes lo repetís?</label>
-            <p class="ayuda" id="ayuda-repeticion">Si lo dejás vacío, contamos una vez.</p>
-            <input type="number" id="repeticion" inputmode="decimal" min="0" step="any" placeholder="30" aria-describedby="ayuda-repeticion error-repeticion" />
-            <p class="error" id="error-repeticion"></p>
-            <div class="atajos" role="group" aria-label="Atajos de frecuencia">
-              <button type="button" data-veces="4">1 por semana</button>
-              <button type="button" data-veces="13">3 por semana</button>
-              <button type="button" data-veces="30">Todos los días</button>
-            </div>
-          </div>
+          <legend>Tus gastos hormiga</legend>
+          <p class="ayuda">Un café, un snack, un taxi, cigarrillos…</p>
+          <ol class="tarjetas" id="gastos"></ol>
+          <button type="button" class="agregar" id="agregar-gasto">+ Agregar gasto</button>
         </fieldset>
 
         <button type="submit" class="calcular">Calcular</button>
@@ -111,7 +95,7 @@
         </div>
 
         <h2>¿Cuándo trabajó?</h2>
-        <ol id="horarios"></ol>
+        <ol class="tarjetas" id="horarios"></ol>
         <button type="button" class="agregar" id="agregar">+ Agregar horario</button>
       </form>
 
@@ -121,6 +105,37 @@
         <div id="total-pago" aria-live="polite"></div>
       </section>
     </main>
+
+    <template id="molde-gasto">
+      <li>
+        <div class="encabezado">
+          <h3></h3>
+          <button type="button" class="quitar">Quitar</button>
+        </div>
+        <label>Nombre <span class="opcional">(si querés)</span>
+          <input type="text" class="nombre" maxlength="40" placeholder="Café" autocomplete="off" />
+        </label>
+        <div class="par">
+          <div>
+            <label>¿Cuánto vale?
+              <span class="pesos"><input type="number" class="producto" inputmode="decimal" min="0" step="any" placeholder="5000" /></span>
+            </label>
+            <p class="error error-producto"></p>
+          </div>
+          <div>
+            <label>Veces al mes
+              <input type="number" class="repeticion" inputmode="decimal" min="0" step="any" placeholder="1" />
+            </label>
+            <p class="error error-repeticion"></p>
+          </div>
+        </div>
+        <div class="atajos" role="group" aria-label="Atajos de frecuencia">
+          <button type="button" data-veces="4">1 por semana</button>
+          <button type="button" data-veces="13">3 por semana</button>
+          <button type="button" data-veces="30">Cada día</button>
+        </div>
+      </li>
+    </template>
 
     <template id="molde-horario">
       <li>

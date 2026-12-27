@@ -1,11 +1,12 @@
 const SEMANAS_POR_MES = 52 / 12;
 
 // Devuelve null si el campo está vacío y NaN si lo escrito no es un número.
-function leerNumero(id) {
-  const campo = document.getElementById(id);
+function leerCampo(campo) {
   if (campo.validity.badInput) return NaN;
   return campo.value === "" ? null : parseFloat(campo.value);
 }
+
+const leerNumero = (id) => leerCampo(document.getElementById(id));
 
 // Solo calcula: no toca la página.
 // Devuelve { error, campo } o { precioHora, gastoMensual, dias, horas, minutos }.
@@ -66,9 +67,25 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
   };
 }
 
-const CAMPOS = ["sueldo", "dias", "horas", "producto", "repeticion"];
+// Solo calcula: junta varios gastos, cada uno como { nombre, producto, repeticion }.
+// Devuelve { error, campo, gasto } o { trabajo, total, detalle }, con lo que cuesta cada uno en "detalle".
+function calcularGastos(trabajo, gastos) {
+  const detalle = [];
+  for (const [i, gasto] of gastos.entries()) {
+    const resultado = calcularTiempo({ ...trabajo, producto: gasto.producto, repeticion: gasto.repeticion });
+    if (resultado.error) return { ...resultado, gasto: i };
+    if (resultado.gastoMensual > 0) detalle.push({ nombre: gasto.nombre, ...resultado });
+  }
+  const suma = detalle.reduce((total, { gastoMensual }) => total + gastoMensual, 0);
+  return { trabajo, detalle, total: calcularTiempo({ ...trabajo, producto: suma, repeticion: 1 }) };
+}
+
+const TRABAJO = ["sueldo", "dias", "horas"];
 let seccion = "gastos-hormiga";
-const EJEMPLO = { sueldo: 1000000, dias: 5, horas: 8, producto: 5000, repeticion: 30 };
+const EJEMPLO = {
+  trabajo: { sueldo: 1000000, dias: 5, horas: 8 },
+  gastos: [{ nombre: "Café", producto: 5000, repeticion: 30 }],
+};
 
 const porId = (id) => document.getElementById(id);
 // Los centavos van siempre con dos cifras: $1.016,67 o $444,50, pero $17.000.
@@ -82,13 +99,37 @@ const pesos = (n) =>
 // Los centavos solo importan si el monto es chico.
 const pesosRedondos = (n) => pesos(n >= 100 ? Math.round(n) : n);
 
-function mostrarError(campo, mensaje) {
-  CAMPOS.forEach((id) => {
-    const conError = id === campo;
-    porId(id).setAttribute("aria-invalid", conError);
-    porId("error-" + id).textContent = conError ? mensaje : "";
-  });
-  if (campo) porId(campo).focus();
+// Los nombres de los gastos los escribe cada persona: van como texto, nunca como HTML.
+const escapar = (texto) =>
+  texto.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const filasDeGastos = () => [...porId("gastos").children];
+
+function limpiarErrores() {
+  document.querySelectorAll("#formulario input").forEach((campo) => campo.setAttribute("aria-invalid", false));
+  document.querySelectorAll("#formulario .error").forEach((error) => (error.textContent = ""));
+}
+
+// "fila" es el gasto que tiene el error; no hace falta si el error está en los datos del trabajo.
+function mostrarError(campo, mensaje, fila) {
+  limpiarErrores();
+  const esDelTrabajo = TRABAJO.includes(campo);
+  const entrada = esDelTrabajo ? porId(campo) : fila.querySelector("." + campo);
+  entrada.setAttribute("aria-invalid", true);
+  (esDelTrabajo ? porId("error-" + campo) : fila.querySelector(".error-" + campo)).textContent = mensaje;
+  entrada.focus();
+}
+
+function formatearTiempo({ dias, horas, minutos }) {
+  const partes = [
+    [dias, "día", "días"],
+    [horas, "hora", "horas"],
+    [minutos, "minuto", "minutos"],
+  ]
+    .filter(([n]) => n > 0)
+    .map(([n, uno, varios]) => `${n.toLocaleString("es-AR")} ${n === 1 ? uno : varios}`);
+  if (!partes.length) return "menos de 1 minuto";
+  return partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join(", ")} y ${partes.at(-1)}`;
 }
 
 function mostrarPorHora({ sueldo, dias, horas }, { precioHora }, titulo) {
@@ -99,8 +140,8 @@ function mostrarPorHora({ sueldo, dias, horas }, { precioHora }, titulo) {
     <p class="detalle">Cobrando ${pesos(sueldo)} al mes y trabajando ${numero(dias)} ${dias === 1 ? "día" : "días"} por semana, ${numero(horas)} ${horas === 1 ? "hora" : "horas"} por día.</p>`;
 }
 
-function mostrarResultado(datos, resultado, titulo) {
-  const { precioHora, gastoMensual, dias, horas, minutos } = resultado;
+function mostrarResultado({ trabajo, total, detalle }, titulo) {
+  const { precioHora, gastoMensual, dias, horas, minutos } = total;
 
   // Los tiempos en cero no se muestran, salvo que no haya nada más para mostrar.
   const partes = [
@@ -116,25 +157,37 @@ function mostrarResultado(datos, resultado, titulo) {
       .map(([n, uno, varios]) => `<span><strong>${n.toLocaleString("es-AR")}</strong> ${n === 1 ? uno : varios}</span>`)
       .join(" ")}</p>
     <p class="detalle">de tu trabajo, todos los meses.</p>
-    ${dibujarSueldo(datos.sueldo, gastoMensual)}
+    ${dibujarSueldo(trabajo.sueldo, gastoMensual, detalle.length > 1)}
+    ${detalle.length > 1 ? listarGastos(detalle) : ""}
     <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>
     <p class="detalle">Ganás ${pesosRedondos(precioHora)} por hora.</p>`;
 }
 
+function listarGastos(detalle) {
+  return `
+    <ul class="detalle-gastos">${detalle
+      .map(
+        (gasto) =>
+          `<li><b>${escapar(gasto.nombre)}</b> <b>${pesos(gasto.gastoMensual)}</b> <span>${formatearTiempo(gasto)}</span></li>`
+      )
+      .join("")}</ul>`;
+}
+
 // El sueldo del mes son siempre 10 monedas, y la hormiga se come la parte que se lleva el gasto.
-function dibujarSueldo(sueldo, gasto) {
+function dibujarSueldo(sueldo, gasto, sonVarios) {
   const porcentaje = (gasto / sueldo) * 100;
+  const seCome = sonVarios ? "Se comen" : "Se come";
   let titulo, explicacion, montos;
 
   if (gasto >= sueldo) {
     const justo = gasto === sueldo;
-    titulo = justo ? "Se come todo tu sueldo" : "Cuesta más que todo tu sueldo";
+    titulo = justo ? `${seCome} todo tu sueldo` : `${sonVarios ? "Cuestan" : "Cuesta"} más que todo tu sueldo`;
     explicacion = justo ? "la hormiga se las comería todas." : "la hormiga se las comería todas y pediría más.";
     montos = [["Cobrás", sueldo], ["Gastás", gasto]];
   } else {
     const parte =
       porcentaje < 1 ? "menos del 1" : porcentaje > 99 ? "más del 99" : "el " + Math.round(porcentaje);
-    titulo = `Se come ${parte} % de tu sueldo`;
+    titulo = `${seCome} ${parte} % de tu sueldo`;
     explicacion = "la hormiga se comería la parte que falta.";
     montos = [["Te quedan", sueldo - gasto], ["Se van", gasto]];
   }
@@ -191,34 +244,48 @@ function vaciarResultado() {
   porId("total").innerHTML = "";
 }
 
-function mostrar(datos, resultado, esEjemplo) {
-  if (datos.producto === 0) {
-    mostrarPorHora(datos, resultado, esEjemplo ? "Un ejemplo: por hora ganás" : "Por cada hora de trabajo ganás");
+function mostrar(resultado, esEjemplo) {
+  const { trabajo, total, detalle } = resultado;
+  if (total.gastoMensual === 0) {
+    mostrarPorHora(trabajo, total, esEjemplo ? "Un ejemplo: por hora ganás" : "Por cada hora de trabajo ganás");
   } else {
-    mostrarResultado(datos, resultado, esEjemplo ? "Un ejemplo" : "Tu “pequeño” gasto te cuesta");
+    const titulo = detalle.length > 1 ? "Tus “pequeños” gastos te cuestan" : "Tu “pequeño” gasto te cuesta";
+    mostrarResultado(resultado, esEjemplo ? "Un ejemplo" : titulo);
   }
 }
 
-function leerDatos() {
-  const datos = {};
-  CAMPOS.forEach((id) => (datos[id] = leerNumero(id)));
+// Las filas sin tocar no cuentan, salvo que no haya ninguna otra.
+function leerGastos() {
+  const gastos = filasDeGastos().map((fila, i) => ({
+    fila,
+    nombre: fila.querySelector(".nombre").value.trim() || `Gasto ${i + 1}`,
+    producto: leerCampo(fila.querySelector(".producto")),
+    repeticion: leerCampo(fila.querySelector(".repeticion")),
+    vacio: [...fila.querySelectorAll("input")].every((campo) => campo.value === "" && !campo.validity.badInput),
+  }));
+  const cargados = gastos.filter(({ vacio }) => !vacio);
+  return cargados.length ? cargados : gastos.slice(0, 1);
+}
+
+function resolverFormulario() {
+  const trabajo = Object.fromEntries(TRABAJO.map((id) => [id, leerNumero(id)]));
   // En "Cuánto gano" no hay ningún gasto.
-  if (seccion === "cuanto-gano") datos.producto = 0;
-  return datos;
+  const gastos = seccion === "cuanto-gano" ? [{ nombre: "", producto: 0, repeticion: null }] : leerGastos();
+  const resultado = calcularGastos(trabajo, gastos);
+  return resultado.error ? { ...resultado, fila: gastos[resultado.gasto].fila } : resultado;
 }
 
 function calcular() {
-  const datos = leerDatos();
-  const resultado = calcularTiempo(datos);
+  const resultado = resolverFormulario();
   if (resultado.error) {
     // No debe quedar a la vista un resultado que no corresponde a estos datos.
     vaciarResultado();
-    mostrarError(resultado.campo, resultado.error);
+    mostrarError(resultado.campo, resultado.error, resultado.fila);
     return;
   }
 
-  mostrarError(null);
-  mostrar(datos, resultado, false);
+  limpiarErrores();
+  mostrar(resultado, false);
 
   // En el celular el resultado queda abajo del formulario: lo traemos a la vista.
   const panel = porId("resultado");
@@ -228,10 +295,37 @@ function calcular() {
   }
 }
 
-function marcarAtajo() {
-  document.querySelectorAll("[data-veces]").forEach((boton) => {
-    boton.setAttribute("aria-pressed", boton.dataset.veces === porId("repeticion").value);
+// Si los datos alcanzan, muestra su resultado; si no, el ejemplo.
+function refrescar() {
+  limpiarErrores();
+  const resultado = resolverFormulario();
+  if (!resultado.error) return mostrar(resultado, false);
+  const gastos = seccion === "cuanto-gano" ? [] : EJEMPLO.gastos;
+  mostrar(calcularGastos(EJEMPLO.trabajo, gastos), true);
+}
+
+function marcarAtajo(fila) {
+  fila.querySelectorAll("[data-veces]").forEach((boton) => {
+    boton.setAttribute("aria-pressed", boton.dataset.veces === fila.querySelector(".repeticion").value);
   });
+}
+
+function numerarGastos() {
+  const filas = filasDeGastos();
+  filas.forEach((fila, i) => {
+    fila.setAttribute("aria-label", `Gasto ${i + 1}`);
+    fila.querySelector("h3").textContent = `Gasto ${i + 1}`;
+    fila.querySelector(".quitar").hidden = filas.length === 1;
+    fila.querySelector(".quitar").setAttribute("aria-label", `Quitar gasto ${i + 1}`);
+  });
+}
+
+function agregarGasto() {
+  const fila = porId("molde-gasto").content.firstElementChild.cloneNode(true);
+  porId("gastos").append(fila);
+  marcarAtajo(fila);
+  numerarGastos();
+  return fila;
 }
 
 porId("formulario").addEventListener("submit", (evento) => {
@@ -239,19 +333,33 @@ porId("formulario").addEventListener("submit", (evento) => {
   calcular();
 });
 
-document.querySelectorAll("[data-veces]").forEach((boton) => {
-  boton.addEventListener("click", () => {
-    porId("repeticion").value = boton.dataset.veces;
-    marcarAtajo();
-  });
+porId("agregar-gasto").addEventListener("click", () => {
+  agregarGasto().querySelector(".nombre").focus();
 });
-porId("repeticion").addEventListener("input", marcarAtajo);
-marcarAtajo();
+
+porId("gastos").addEventListener("click", (evento) => {
+  const boton = evento.target.closest("button");
+  if (!boton) return;
+  const fila = boton.closest("li");
+  if (boton.dataset.veces) {
+    fila.querySelector(".repeticion").value = boton.dataset.veces;
+    marcarAtajo(fila);
+  } else {
+    fila.remove();
+    numerarGastos();
+    refrescar();
+    porId("agregar-gasto").focus();
+  }
+});
+
+porId("gastos").addEventListener("input", (evento) => marcarAtajo(evento.target.closest("li")));
+
+agregarGasto();
 
 const SECCIONES = {
   "gastos-hormiga": {
     titulo: "¡Chau gastos hormiga!",
-    bajada: "Mirá cuánto trabajo te cuesta un gasto chico que repetís.",
+    bajada: "Mirá cuánto trabajo te cuestan los gastos chicos que repetís.",
   },
   "cuanto-gano": {
     titulo: "Cuánto gano",
@@ -283,15 +391,7 @@ function abrirSeccion() {
   if (esPago) return;
 
   // Si ya hay datos cargados, sirven para las dos secciones; si no, se muestra el ejemplo.
-  mostrarError(null);
-  const datos = leerDatos();
-  const resultado = calcularTiempo(datos);
-  if (!resultado.error) {
-    mostrar(datos, resultado, false);
-  } else {
-    const ejemplo = { ...EJEMPLO, producto: datos.producto === 0 ? 0 : EJEMPLO.producto };
-    mostrar(ejemplo, calcularTiempo(ejemplo), true);
-  }
+  refrescar();
 }
 
 addEventListener("hashchange", abrirSeccion);

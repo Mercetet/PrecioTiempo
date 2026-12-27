@@ -404,13 +404,13 @@ button {
   line-height: 1.1;
 }
 
-#horarios {
+.tarjetas {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#horarios li {
+.tarjetas li {
   margin-top: 12px;
   padding: 10px 14px 14px;
   border: 2px solid #ddd6b8;
@@ -444,9 +444,55 @@ button {
   text-decoration: underline;
 }
 
-#horarios .par {
+.tarjetas .par {
   gap: 12px;
   margin-top: 0;
+}
+
+#gastos .par {
+  margin-top: 12px;
+}
+
+#gastos .pesos {
+  display: block;
+}
+
+#gastos .atajos button {
+  padding: 0 7px;
+  font-size: 0.875rem;
+}
+
+.opcional {
+  color: #4c554f;
+  font-weight: 400;
+}
+
+.detalle-gastos {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.detalle-gastos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  padding-block: 10px;
+  border-top: 1px solid #2c6b51;
+}
+
+.detalle-gastos li:last-child {
+  border-bottom: 1px solid #2c6b51;
+}
+
+.detalle-gastos b:first-child {
+  overflow-wrap: anywhere;
+}
+
+.detalle-gastos span {
+  grid-column: 1 / -1;
+  color: var(--verde-claro);
+  font-size: 0.9375rem;
 }
 
 .nota:not(:empty) {
