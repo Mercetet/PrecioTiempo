@@ -8,11 +8,13 @@ function leerNumero(id) {
 }
 
 // Solo calcula: no toca la página.
-// Devuelve { error, campo } o { gastoMensual, dias, horas, minutos }.
+// Devuelve { error, campo } o { precioHora, gastoMensual, dias, horas, minutos }.
+// Con producto en 0 no hay gasto: sirve para saber solo cuánto se gana por hora.
 // "dias" son jornadas de trabajo. Si dias, horas y minutos son 0, es menos de 1 minuto.
 function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
   // Sin repeticiones indicadas, el gasto cuenta como una vez al mes.
-  const datos = { sueldo, dias, horas, producto, repeticion: repeticion ?? 1 };
+  // Si el producto vale 0, las repeticiones no cambian nada y no hace falta revisarlas.
+  const datos = { sueldo, dias, horas, producto, repeticion: producto === 0 ? 1 : repeticion ?? 1 };
 
   for (const campo in datos) {
     if (!Number.isFinite(datos[campo])) {
@@ -24,6 +26,7 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
   }
 
   for (const campo in datos) {
+    if (campo === "producto" && datos.producto === 0) continue;
     if (datos[campo] <= 0) {
       return {
         error: "Ingresá un número mayor que cero.",
@@ -55,6 +58,7 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
   const resto = minutosTotales % minutosPorDia;
 
   return {
+    precioHora,
     gastoMensual,
     dias: Math.floor(minutosTotales / minutosPorDia),
     horas: Math.floor(resto / 60),
@@ -68,6 +72,9 @@ const EJEMPLO = { sueldo: 1000000, dias: 5, horas: 8, producto: 5000, repeticion
 const porId = (id) => document.getElementById(id);
 const pesos = (n) => "$" + n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
 
+// Los centavos solo importan si el monto es chico.
+const pesosRedondos = (n) => pesos(n >= 100 ? Math.round(n) : n);
+
 function mostrarError(campo, mensaje) {
   CAMPOS.forEach((id) => {
     const conError = id === campo;
@@ -77,8 +84,17 @@ function mostrarError(campo, mensaje) {
   if (campo) porId(campo).focus();
 }
 
+function mostrarPorHora({ sueldo, dias, horas }, { precioHora }) {
+  const numero = (n) => n.toLocaleString("es-AR");
+  porId("titulo-resultado").textContent = "Por cada hora de trabajo ganás";
+  porId("total").innerHTML = `
+    <p class="cifras por-hora"><span><strong>${pesosRedondos(precioHora)}</strong></span></p>
+    <p class="detalle">Cobrás ${pesos(sueldo)} al mes y trabajás ${numero(dias)} ${dias === 1 ? "día" : "días"} por semana, ${numero(horas)} ${horas === 1 ? "hora" : "horas"} por día.</p>
+    <p class="detalle">Poné el precio de un gasto para ver cuánto trabajo te cuesta.</p>`;
+}
+
 function mostrarResultado(datos, resultado, titulo) {
-  const { gastoMensual, dias, horas, minutos } = resultado;
+  const { precioHora, gastoMensual, dias, horas, minutos } = resultado;
 
   // Los tiempos en cero no se muestran, salvo que no haya nada más para mostrar.
   const partes = [
@@ -95,7 +111,8 @@ function mostrarResultado(datos, resultado, titulo) {
       .join(" ")}</p>
     <p class="detalle">de tu trabajo, todos los meses.</p>
     ${dibujarSueldo(datos.sueldo, gastoMensual)}
-    <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>`;
+    <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>
+    <p class="detalle">Ganás ${pesosRedondos(precioHora)} por hora.</p>`;
 }
 
 // El sueldo del mes son siempre 10 monedas, y la hormiga se come la parte que se lleva el gasto.
@@ -181,7 +198,8 @@ function calcular() {
   }
 
   mostrarError(null);
-  mostrarResultado(datos, resultado, "Tu “pequeño” gasto te cuesta");
+  if (datos.producto === 0) mostrarPorHora(datos, resultado);
+  else mostrarResultado(datos, resultado, "Tu “pequeño” gasto te cuesta");
 
   // En el celular el resultado queda abajo del formulario: lo traemos a la vista.
   const panel = porId("resultado");

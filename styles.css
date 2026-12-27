@@ -298,6 +298,10 @@ button {
   letter-spacing: -0.02em;
 }
 
+.por-hora strong {
+  font-size: clamp(3rem, 6vw, 4.5rem);
+}
+
 .detalle {
   font-size: 1.0625rem;
 }
