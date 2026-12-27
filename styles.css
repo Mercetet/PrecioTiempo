@@ -1,103 +1,684 @@
+:root {
+  /* Los colores del billete de 100 dólares. */
+  color-scheme: light;
+  --papel: #fffcec;
+  --papel-verde: #dfe4d1;
+  --campo: #f0eedc;
+  --linea: #d4d3bf;
+  --verde: #013a25;
+  --verde-gris: #7da391;
+  --arena: #aa9a7e;
+  --dorado: #d9a441;
+  --dorado-oscuro: #7d5400;
+  --cobre: #8a4a12;
+  --texto-suave: #43584c;
+  --error: #a3200f;
+  --texto: "Domine", Georgia, serif;
+  --grabada: "Diplomata", "Domine", Georgia, serif;
+}
+
 * {
-  margin: 0;
-  padding: 0;
-  font-family: monospace;
-  color: #013a25;
-}
-
-h1 {
-  text-align: center;
-  font-size: x-large;
-}
-
-h2 {
-  text-align: center;
-  font-size: larger;
-  margin-bottom: 10px;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 body {
-  background-color: #fffcec;
-  background-repeat: no-repeat;
+  margin: 0;
+  background: var(--papel);
+  color: var(--verde);
+  font: 400 1rem/1.5 var(--texto);
 }
 
-main.container {
-  width: 75%;
-  max-width: 500px;
-  margin: 25px auto;
-  margin-top: 15px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 15px;
+.marca,
+.cifras strong {
+  font-family: var(--grabada);
+  font-weight: 400;
 }
 
-.header {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 30px;
+h1,
+h2,
+legend {
+  font-weight: 700;
 }
-.calculadora {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-end;
-  gap: 10px;
+
+h1,
+h2,
+p {
+  margin: 0;
 }
-.icono {
-  width: 9%;
+
+.ancho {
+  width: min(1080px, 100% - 40px);
+  margin-inline: auto;
 }
-.logo {
-  width: 30%;
+
+[hidden] {
+  display: none !important;
 }
-label {
-  font-size: large;
+
+/* Pestañas */
+nav {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  max-width: 480px;
+  margin-top: 16px;
+  padding: 3px;
+  border: 2px solid var(--verde);
+  border-radius: 5px;
+  background: transparent;
 }
-input {
-  width: 100%;
-  padding: 10px;
-  margin: 10px 0;
-  height: 30px;
-  box-sizing: border-box;
-  border-radius: 10px;
-  background-color: #d4d3bf;
-  font-size: large;
+
+nav.ancho {
+  margin-inline: max(20px, (100% - 1080px) / 2);
 }
-button {
-  width: 100%;
-  padding: 10px;
-  background-color: #7da391;
-  border: 1px solid black;
-  cursor: pointer;
-  border-radius: 10px;
-  font-size: larger;
-  font-weight: 1000;
-}
-button:hover {
-  background-color: #aa9a7e;
-  font-weight: 100;
-}
-.resultado {
-  margin-top: 20px;
+
+nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 3px;
+  color: inherit;
+  font-size: clamp(0.75rem, 3.4vw, 1rem);
+  font-weight: 500;
   text-align: center;
-  font-size: large;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-@media (max-width: 550px) {
-  main.container {
-    width: 90%;
-    margin-top: 5px;
-    gap: 10px;
+nav a:hover {
+  background: var(--papel-verde);
+}
+
+nav a[aria-current] {
+  background: var(--verde);
+  color: var(--papel);
+  font-weight: 700;
+}
+
+/* Encabezado */
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 28px;
+}
+
+header img {
+  flex: none;
+  width: 56px;
+  height: auto;
+}
+
+header .marca {
+  margin-top: 0;
+  color: var(--verde);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.1;
+}
+
+h1 {
+  margin-top: 4px;
+  font-size: clamp(1.1875rem, 2.4vw, 1.5rem);
+  line-height: 1.2;
+}
+
+header p {
+  margin-top: 4px;
+  color: var(--texto-suave);
+}
+
+/* Formulario y resultado */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 48px;
+  padding-block: 40px 64px;
+}
+
+fieldset {
+  margin: 0 0 32px;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.campo + .campo,
+.par {
+  margin-top: 20px;
+}
+
+.par {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.par .campo {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+}
+
+.par label {
+  flex: 1;
+}
+
+label {
+  display: block;
+  font-weight: 500;
+}
+
+.ayuda {
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+}
+
+input {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 2px solid var(--verde);
+  border-radius: 4px;
+  background: var(--campo);
+  color: inherit;
+  font: 500 1.125rem var(--texto);
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+input::placeholder {
+  color: #5d6a60;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.pesos {
+  position: relative;
+}
+
+.pesos::before {
+  content: "$";
+  position: absolute;
+  left: 15px;
+  top: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 52px;
+}
+
+.unidad {
+  position: relative;
+}
+
+.unidad span {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  line-height: 52px;
+  pointer-events: none;
+}
+
+.unidad input {
+  padding-right: 86px;
+}
+
+.pesos input {
+  padding-left: 36px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobre);
+  outline-offset: 2px;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--error);
+  background: #fff4f1;
+}
+
+.error {
+  color: var(--error);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.error:not(:empty) {
+  margin-top: 6px;
+}
+
+button {
+  color: inherit;
+  font: 500 1rem var(--texto);
+  cursor: pointer;
+}
+
+.atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.atajos button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--linea);
+  border-radius: 4px;
+  background: transparent;
+  font-size: 0.9375rem;
+}
+
+.atajos button:hover,
+.atajos button[aria-pressed="true"] {
+  border-color: var(--verde);
+}
+
+.atajos button[aria-pressed="true"] {
+  background: var(--verde-gris);
+}
+
+.calcular {
+  width: 100%;
+  min-height: 58px;
+  border: 3px solid var(--verde);
+  border-radius: 5px;
+  background: var(--verde-gris);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.calcular:hover {
+  background: var(--arena);
+}
+
+.calcular.calculado {
+  background: var(--papel-verde);
+}
+
+.calcular:active {
+  transform: translateY(2px);
+}
+
+/* Resultado */
+.resultado {
+  position: relative;
+  margin-top: 48px;
+  padding: 32px;
+  border-radius: 6px;
+  border: 2px solid var(--verde);
+  background: var(--papel-verde);
+  /* La segunda línea del marco, como en los billetes. */
+  box-shadow:
+    inset 0 0 0 5px var(--papel-verde),
+    inset 0 0 0 6px var(--verde);
+  container-type: inline-size;
+  scroll-margin-top: 16px;
+}
+
+/* La hormiga está parada sobre el panel. */
+.hormiga {
+  position: absolute;
+  right: 24px;
+  bottom: calc(100% - 6px);
+  width: 170px;
+  height: auto;
+}
+
+/* El fondo grabado, detrás del número. */
+.resultado::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background: url("roseta.svg") no-repeat right -70px top -90px / 340px;
+  opacity: 0.3;
+}
+
+.resultado > :not(.hormiga) {
+  position: relative;
+}
+
+.resultado:focus {
+  outline: none;
+}
+
+.resultado h2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  margin-block: 14px 12px;
+}
+
+.cifras span {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+/* La letra grabada es muy ancha: los montos largos se achican para entrar en un renglón. */
+.cifras strong {
+  display: block;
+  color: var(--dorado);
+  /* El contorno hace que el dorado se lea sobre el fondo claro. */
+  -webkit-text-stroke: 0.035em var(--verde);
+  paint-order: stroke fill;
+  font-size: min(4rem, 88cqi / var(--largo, 2));
+  line-height: 1.15;
+}
+
+.detalle {
+  font-size: 1.0625rem;
+}
+
+.mordisco {
+  margin-top: 28px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.monedas {
+  margin-top: 16px;
+}
+
+/* El tamaño es siempre el mismo: el que permite 6 por fila en el celular. */
+.monedas div {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.monedas div + div {
+  margin-top: 8px;
+}
+
+.monedas svg {
+  flex: none;
+  width: min(44px, (100% - 40px) / 6);
+  height: auto;
+}
+
+.montos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-block: 10px 20px;
+}
+
+.montos span {
+  color: var(--texto-suave);
+}
+
+.montos span:last-child {
+  text-align: right;
+}
+
+.montos b {
+  display: block;
+  color: var(--dorado-oscuro);
+  font-size: 1.125rem;
+}
+
+/* Calculadora de pago por horas */
+#formulario-pago h2 {
+  margin-top: 32px;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.tarjetas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjetas li {
+  margin-top: 12px;
+  padding: 10px 14px 14px;
+  border: 2px solid var(--linea);
+  border-radius: 6px;
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.encabezado h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.quitar {
+  min-height: 44px;
+  margin-right: -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--error);
+}
+
+.quitar:hover {
+  text-decoration: underline;
+}
+
+.tarjetas .par {
+  gap: 12px;
+  margin-top: 0;
+}
+
+#gastos .par + .par {
+  margin-top: 12px;
+}
+
+#gastos .frecuencia {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.frecuencia label {
+  white-space: nowrap;
+}
+
+/* Un botón de dos partes, a la altura del campo de al lado. */
+.cada {
+  display: grid;
+  grid-template-columns: auto auto;
+  height: 52px;
+  margin-top: 30px;
+  padding: 3px;
+  border: 2px solid var(--verde);
+  border-radius: 4px;
+}
+
+.cada button {
+  padding: 0 10px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  font-size: 0.9375rem;
+}
+
+.cada button:hover {
+  background: var(--papel-verde);
+}
+
+.cada button[aria-pressed="true"] {
+  background: var(--verde);
+  color: var(--papel);
+}
+
+#gastos .pesos {
+  display: block;
+}
+
+#gastos .atajos button {
+  padding: 0 7px;
+  font-size: 0.875rem;
+}
+
+.detalle-gastos {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.detalle-gastos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  padding-block: 10px;
+  border-top: 1px solid var(--verde-gris);
+}
+
+.detalle-gastos li:last-child {
+  border-bottom: 1px solid var(--verde-gris);
+}
+
+.detalle-gastos b:first-child {
+  overflow-wrap: anywhere;
+}
+
+.detalle-gastos b + b {
+  color: var(--dorado-oscuro);
+}
+
+.detalle-gastos span {
+  grid-column: 1 / -1;
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+}
+
+.nota:not(:empty) {
+  margin-top: 10px;
+}
+
+.agregar {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  border: 2px dashed var(--verde);
+  border-radius: 5px;
+  background: transparent;
+  font-weight: 700;
+}
+
+.agregar:hover {
+  background: var(--papel-verde);
+}
+
+.aviso-pago {
+  margin-top: 14px;
+  color: var(--cobre);
+  font-weight: 700;
+}
+
+/* Pie */
+footer {
+  border-top: 2px solid var(--linea);
+  color: var(--texto-suave);
+  font-size: 0.9375rem;
+}
+
+footer .ancho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-block: 20px;
+}
+
+@media (max-width: 374px) {
+  #horarios input {
+    padding: 0 8px;
+    font-size: 1rem;
   }
 
-  .header {
-    margin: 15px;
+  #gastos label {
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
   }
 
-  p{
-    margin-left: 10px;
+  #gastos .frecuencia {
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .cada {
+    margin-top: 0;
+  }
+
+  header .marca {
+    font-size: 1.5rem;
+  }
+
+  /* Sin el relojito entra la hora completa; al tocar el campo se abre igual. */
+  #horarios input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
+  nav.ancho {
+    width: calc(100% - 16px);
+    margin-inline: 8px;
+  }
+
+  nav a {
+    padding: 0 3px;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (max-width: 760px) {
+  header {
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 16px;
+  }
+
+  header img {
+    width: 44px;
+  }
+
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 136px;
+    padding-block: 24px 40px;
+  }
+
+  .resultado {
+    margin-top: 0;
+    padding: 24px 20px;
+    scroll-margin-top: 124px;
+  }
+
+  .hormiga {
+    width: 130px;
+  }
 }

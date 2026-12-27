@@ -1,58 +1,170 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es-AR">
   <head>
     <meta charset="UTF-8" />
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoinBite</title>
+
     <meta name="description" content="Calculadora visual para entender cuánto tiempo de trabajo representan tus gastos hormiga." />
     <meta name="keywords" content="gastos hormiga, ahorro, finanzas personales, coinbite, calculadora, gastos cotidianos, gastos, tiempo de trabajo, tiempo gastado, precio en tiempo" />
     <meta name="author" content="Mercedes Tetilla" />
+    <meta name="theme-color" content="#fffcec" />
     <meta property="og:title" content="CoinBite - ¡Chau gastos hormiga!" />
     <meta property="og:description" content="Descubrí cuánto tiempo de trabajo estás gastando en esos pequeños consumos diarios." />
     <meta property="og:url" content="https://coinbite.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://coinbite.vercel.app/logo.png" />
 
-    <link rel="icon" href="/icono.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CoinBite</title>
+    <link rel="icon" href="icono.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Diplomata&family=Domine:wght@400..700&display=swap" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="container">
-      <div class="header">
-        <img class="icono" src="/icono.png" alt="coinBite" />
-        <h1>¡Chau gastos hormiga!</h1>
+    <nav class="ancho" aria-label="Secciones">
+      <a href="#gastos-hormiga">Gastos hormiga</a>
+      <a href="#cuanto-gano">Cuánto gano</a>
+      <a href="#cuanto-pagar">Cuánto pagar</a>
+    </nav>
+
+    <header class="ancho">
+      <img src="icono.png" alt="" width="350" height="362" />
+      <div>
+        <p class="marca">CoinBite</p>
+        <h1 id="titulo">¡Chau gastos hormiga!</h1>
+        <p id="bajada">Mirá cuánto trabajo te cuestan los gastos chicos que repetís.</p>
       </div>
-      <h2>Calculá cuanto tiempo te está costando ese "pequeño" gasto...</h2>
-      <section>
-        <label>¿Cuanto cobras al mes?($):</label>
-        <input type="number" id="sueldo" placeholder="150000" />
-        <label>¿Cuantos dias de la semana trabajas?</label>
-        <input type="number" id="dias" placeholder="5" />
-        <label>¿Cuantas horas trabajas por día?</label>
-        <input type="number" id="horas" placeholder="4" />
-        <label
-          >¿Cuanto vale el producto? Ejemplos: Café, snacks, taxi, cigarrillos,
-          etc.</label
-        >
-      <div class="calculadora">
-        <div>
-          <input type="number" id="producto" placeholder="5000" />
-          <label>¿Cuantas veces al mes repetís este gasto?</label>
-          <input type="number" id="repeticion" placeholder="8" />
-        </div>
-        <img class="logo" src="/logo.png" alt="Gasto hormiga" />
-      </div>
+    </header>
+
+    <main class="ancho" id="principal">
+      <form id="formulario" novalidate>
+        <fieldset>
+          <legend>Tu trabajo</legend>
+          <div class="campo">
+            <label for="sueldo">¿Cuánto cobrás al mes?</label>
+            <div class="entrada pesos">
+              <input type="number" id="sueldo" inputmode="decimal" min="0" step="any" placeholder="1000000" aria-describedby="error-sueldo" />
+            </div>
+            <p class="error" id="error-sueldo"></p>
+          </div>
+          <div class="par">
+            <div class="campo">
+              <label for="dias">¿Cuántos días trabajás?</label>
+              <div class="unidad">
+                <input type="number" id="dias" inputmode="decimal" min="0" max="7" step="any" placeholder="5" aria-describedby="unidad-dias error-dias" />
+                <span id="unidad-dias">por semana</span>
+              </div>
+              <p class="error" id="error-dias"></p>
+            </div>
+            <div class="campo">
+              <label for="horas">¿Cuántas horas trabajás?</label>
+              <div class="unidad">
+                <input type="number" id="horas" inputmode="decimal" min="0" max="24" step="any" placeholder="8" aria-describedby="unidad-horas error-horas" />
+                <span id="unidad-horas">por día</span>
+              </div>
+              <p class="error" id="error-horas"></p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset id="gasto">
+          <legend>Tus gastos hormiga</legend>
+          <p class="ayuda">Un café, un snack, un taxi, cigarrillos…</p>
+          <ol class="tarjetas" id="gastos"></ol>
+          <button type="button" class="agregar" id="agregar-gasto">+ Agregar gasto</button>
+        </fieldset>
+
+        <button type="submit" class="calcular">Calcular</button>
+      </form>
+
+      <section class="resultado" id="resultado" aria-labelledby="titulo-resultado" tabindex="-1">
+        <img class="hormiga" src="hormiga.webp" alt="" width="720" height="619" />
+        <h2 id="titulo-resultado">Un ejemplo</h2>
+        <div id="total" aria-live="polite"></div>
       </section>
-      <button onclick="calcular()">Calcular</button>
-      <div class="resultado">
-        <p id="total"></p>
-      </div>
     </main>
+
+    <main class="ancho" id="pago" hidden>
+      <form id="formulario-pago" novalidate>
+        <div class="campo">
+          <label for="cobra">¿Cuánto cobra por hora?</label>
+          <div class="entrada pesos">
+            <input type="number" id="cobra" inputmode="decimal" min="0" step="any" placeholder="1000" aria-describedby="error-cobra" />
+          </div>
+          <p class="error" id="error-cobra"></p>
+        </div>
+
+        <h2>¿Cuándo trabajó?</h2>
+        <ol class="tarjetas" id="horarios"></ol>
+        <button type="button" class="agregar" id="agregar">+ Agregar horario</button>
+      </form>
+
+      <section class="resultado" aria-labelledby="titulo-pago">
+        <img class="hormiga" src="hormiga.webp" alt="" width="720" height="619" />
+        <h2 id="titulo-pago"></h2>
+        <div id="total-pago" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <template id="molde-gasto">
+      <li data-cada="mes">
+        <div class="encabezado">
+          <h3></h3>
+          <button type="button" class="quitar">Quitar</button>
+        </div>
+        <div class="par">
+          <label>Nombre
+            <input type="text" class="nombre" maxlength="40" placeholder="Opcional" autocomplete="off" />
+          </label>
+          <div>
+            <label>¿Cuánto vale?
+              <span class="pesos"><input type="number" class="producto" inputmode="decimal" min="0" step="any" placeholder="5000" /></span>
+            </label>
+            <p class="error error-producto"></p>
+          </div>
+        </div>
+        <div class="par frecuencia">
+          <div>
+            <label>¿Cuántas veces?
+              <input type="number" class="repeticion" inputmode="decimal" min="0" step="any" placeholder="1" />
+            </label>
+            <p class="error error-repeticion"></p>
+          </div>
+          <div class="cada" role="group" aria-label="¿Cada cuánto?">
+            <button type="button" data-cada="semana">Por semana</button>
+            <button type="button" data-cada="mes">Al mes</button>
+          </div>
+        </div>
+        <div class="atajos" role="group" aria-label="Atajos de frecuencia">
+          <button type="button" data-veces="1">1 por semana</button>
+          <button type="button" data-veces="3">3 por semana</button>
+          <button type="button" data-veces="7">Cada día</button>
+        </div>
+      </li>
+    </template>
+
+    <template id="molde-horario">
+      <li>
+        <div class="encabezado">
+          <h3></h3>
+          <button type="button" class="quitar">Quitar</button>
+        </div>
+        <div class="par">
+          <label>Llegada <input type="time" class="llegada" /></label>
+          <label>Ida <input type="time" class="ida" /></label>
+        </div>
+        <p class="nota"></p>
+      </li>
+    </template>
+
     <footer>
-      <p>Ninguno de los datos ingresados son guardados.</p>
-      <p>El resultado puede no ser 100% exacto.</p>
+      <div class="ancho">
+        <p>No guardamos ninguno de los datos que ingresás.</p>
+        <p id="aproximado">El resultado es aproximado.</p>
+      </div>
     </footer>
     <script src="script.js"></script>
+    <script src="calculadora.js"></script>
   </body>
 </html>
