@@ -162,7 +162,8 @@ function mostrarResultado({ trabajo, total, detalle }, titulo) {
       .map(([n, uno, varios]) => `<span><strong>${n.toLocaleString("es-AR")}</strong> ${n === 1 ? uno : varios}</span>`)
       .join(" ")}</p>
     <p class="detalle">de tu trabajo, todos los meses.</p>
-    ${dibujarSueldo(trabajo.sueldo, gastoMensual, detalle.length > 1)}
+    ${dibujarDias(trabajo, total, detalle.length > 1)}
+    ${mostrarSueldo(trabajo.sueldo, gastoMensual, detalle.length > 1)}
     ${detalle.length > 1 ? listarGastos(detalle) : ""}
     <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>`;
 }
@@ -177,29 +178,51 @@ function listarGastos(detalle) {
       .join("")}</ul>`;
 }
 
-// El sueldo del mes son siempre 10 monedas, y la hormiga se come la parte que se lleva el gasto.
-function dibujarSueldo(sueldo, gasto, sonVarios) {
+// Cada moneda es un día de trabajo del mes, y la hormiga se come los que se van en los gastos.
+function dibujarDias(trabajo, { gastoMensual, dias, horas, minutos }, sonVarios) {
+  const delMes = Math.max(1, Math.round(trabajo.dias * SEMANAS_POR_MES));
+  const jornada = Math.max(1, Math.round(trabajo.horas * 60));
+  const parte = (horas * 60 + minutos) / jornada;
+  const seVaTodo = gastoMensual >= trabajo.sueldo || dias >= delMes;
+  // Si el gasto no llega a un minuto, igual se ve un mordisquito.
+  const comidos = seVaTodo ? delMes : dias + (dias === 0 ? Math.max(parte, 0.01) : parte);
+
+  const enGasto = sonVarios ? "en estos gastos" : "en este gasto";
+  const cuantos = `${parte > 0 ? "más de " : ""}${dias} ${dias === 1 ? "se va" : "se van"}`;
+  let frase;
+  if (gastoMensual > trabajo.sueldo) {
+    frase = `Todos tus días de trabajo del mes se van ${enGasto}, y no alcanzan.`;
+  } else if (seVaTodo) {
+    frase = `Todos tus días de trabajo del mes se van ${enGasto}.`;
+  } else if (delMes === 1) {
+    frase = `De tu día de trabajo del mes, una parte se va ${enGasto}.`;
+  } else {
+    frase = `De tus ${delMes} días de trabajo del mes, ${dias === 0 ? "una parte de 1 se va" : cuantos} ${enGasto}.`;
+  }
+
+  return `
+    <p class="mordisco">${frase}</p>
+    <div class="monedas" aria-hidden="true">${dibujarMonedas(delMes, delMes - comidos)}</div>`;
+}
+
+function mostrarSueldo(sueldo, gasto, sonVarios) {
   const porcentaje = (gasto / sueldo) * 100;
   const seCome = sonVarios ? "Se comen" : "Se come";
-  let titulo, explicacion, montos;
+  let titulo, montos;
 
   if (gasto >= sueldo) {
-    const justo = gasto === sueldo;
-    titulo = justo ? `${seCome} todo tu sueldo` : `${sonVarios ? "Cuestan" : "Cuesta"} más que todo tu sueldo`;
-    explicacion = justo ? "la hormiga se las comería todas." : "la hormiga se las comería todas y pediría más.";
+    titulo =
+      gasto === sueldo ? `${seCome} todo tu sueldo` : `${sonVarios ? "Cuestan" : "Cuesta"} más que todo tu sueldo`;
     montos = [["Cobrás", sueldo], ["Gastás", gasto]];
   } else {
     const parte =
       porcentaje < 1 ? "menos del 1" : porcentaje > 99 ? "más del 99" : "el " + Math.round(porcentaje);
     titulo = `${seCome} ${parte} % de tu sueldo`;
-    explicacion = "la hormiga se comería la parte que falta.";
     montos = [["Te quedan", sueldo - gasto], ["Se van", gasto]];
   }
 
   return `
     <p class="mordisco">${titulo}</p>
-    <p class="explicacion">Si tu sueldo fueran 10 monedas, ${explicacion}</p>
-    <div class="monedas" aria-hidden="true">${dibujarMonedas(10 - porcentaje / 10)}</div>
     <p class="montos">${montos
       .map(([texto, monto]) => `<span>${texto} <b>${pesos(monto)}</b></span>`)
       .join(" ")}</p>`;
@@ -208,12 +231,21 @@ function dibujarSueldo(sueldo, gasto, sonVarios) {
 const HUECO = `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#7fb59d" stroke-width="1.5" stroke-dasharray="4 4" />`;
 const MONEDA = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" /><circle cx="20" cy="20" r="13.5" fill="none" stroke="#c98500" stroke-width="1.5" /><path d="M24.5 15.5c-.8-1.7-2.4-2.5-4.5-2.5-2.6 0-4.5 1.3-4.5 3.4 0 4.7 9.2 2.3 9.2 7.1 0 2.2-2 3.5-4.7 3.5-2.4 0-4.2-1-4.9-2.9M20 10.5v19" fill="none" stroke="#c98500" stroke-width="2.2" stroke-linecap="round" />`;
 
+const MONEDAS_POR_FILA = 6;
+
 // "quedan" es la cantidad de monedas sin comer, con decimales: 8,5 son 8 enteras y una por la mitad.
-function dibujarMonedas(quedan) {
-  return Array.from({ length: 10 }, (_, i) => {
+// Las filas se reparten parejas: 22 monedas son 6, 6, 5 y 5, y no 6, 6, 6 y 4.
+function dibujarMonedas(cantidad, quedan) {
+  const monedas = Array.from({ length: cantidad }, (_, i) => {
     const resto = quedan - i;
     const dibujo = resto >= 1 ? MONEDA : resto <= 0 ? HUECO : monedaMordida(1 - resto);
     return `<svg viewBox="0 0 40 40">${dibujo}</svg>`;
+  });
+
+  const filas = Math.ceil(cantidad / MONEDAS_POR_FILA);
+  return Array.from({ length: filas }, (_, i) => {
+    const enEstaFila = Math.ceil(monedas.length / (filas - i));
+    return `<div>${monedas.splice(0, enEstaFila).join("")}</div>`;
   }).join("");
 }
 

@@ -356,22 +356,24 @@ button {
   line-height: 1.25;
 }
 
-.explicacion {
-  margin-top: 4px;
-  color: var(--verde-claro);
-}
-
 .monedas {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 72px));
-  justify-content: space-between;
-  gap: 10px;
   margin-top: 16px;
 }
 
+/* El tamaño es siempre el mismo: el que permite 6 por fila en el celular. */
+.monedas div {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.monedas div + div {
+  margin-top: 8px;
+}
+
 .monedas svg {
-  display: block;
-  width: 100%;
+  flex: none;
+  width: min(44px, (100% - 40px) / 6);
   height: auto;
 }
 
@@ -380,7 +382,7 @@ button {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 20px;
-  margin-block: 18px 20px;
+  margin-block: 10px 20px;
 }
 
 .montos span {
