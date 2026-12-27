@@ -80,7 +80,8 @@ function calcularGastos(trabajo, gastos) {
     }
     detalle.push({ nombre: gasto.nombre, ...resultado });
   }
-  const suma = detalle.reduce((total, { gastoMensual }) => total + gastoMensual, 0);
+  // Redondeado a centavos, para que las semanas no dejen restos.
+  const suma = Math.round(detalle.reduce((total, { gastoMensual }) => total + gastoMensual, 0) * 100) / 100;
   const total = calcularTiempo({ ...trabajo, producto: suma, repeticion: 1 });
   return total.error ? total : { trabajo, detalle, total };
 }
@@ -165,7 +166,7 @@ function mostrarResultado({ trabajo, total, detalle }, titulo) {
     ${dibujarDias(trabajo, total, detalle.length > 1)}
     ${mostrarSueldo(trabajo.sueldo, gastoMensual, detalle.length > 1)}
     ${detalle.length > 1 ? listarGastos(detalle) : ""}
-    <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>`;
+    <p class="detalle">En un año son ${pesosRedondos(gastoMensual * 12)}.</p>`;
 }
 
 function listarGastos(detalle) {
@@ -173,7 +174,7 @@ function listarGastos(detalle) {
     <ul class="detalle-gastos">${detalle
       .map(
         (gasto) =>
-          `<li><b>${escapar(gasto.nombre)}</b> <b>${pesos(gasto.gastoMensual)}</b> <span>${formatearTiempo(gasto)}</span></li>`
+          `<li><b>${escapar(gasto.nombre)}</b> <b>${pesosRedondos(gasto.gastoMensual)}</b> <span>${formatearTiempo(gasto)}</span></li>`
       )
       .join("")}</ul>`;
 }
@@ -224,7 +225,7 @@ function mostrarSueldo(sueldo, gasto, sonVarios) {
   return `
     <p class="mordisco">${titulo}</p>
     <p class="montos">${montos
-      .map(([texto, monto]) => `<span>${texto} <b>${pesos(monto)}</b></span>`)
+      .map(([texto, monto]) => `<span>${texto} <b>${pesosRedondos(monto)}</b></span>`)
       .join(" ")}</p>`;
 }
 
@@ -290,13 +291,18 @@ function mostrar(resultado, esEjemplo) {
   }
 }
 
+// Pasa las veces por semana a veces por mes. Vacío es una vez: por mes o por semana, según lo elegido.
+function vecesPorMes(veces, cada) {
+  return cada === "semana" ? (veces ?? 1) * SEMANAS_POR_MES : veces;
+}
+
 // Las filas sin tocar no cuentan, salvo que no haya ninguna otra.
 function leerGastos() {
   const gastos = filasDeGastos().map((fila, i) => ({
     fila,
     nombre: fila.querySelector(".nombre").value.trim() || `Gasto ${i + 1}`,
     producto: leerCampo(fila.querySelector(".producto")),
-    repeticion: leerCampo(fila.querySelector(".repeticion")),
+    repeticion: vecesPorMes(leerCampo(fila.querySelector(".repeticion")), fila.querySelector(".cada").value),
     vacio: [...fila.querySelectorAll("input")].every((campo) => campo.value === "" && !campo.validity.badInput),
   }));
   const cargados = gastos.filter(({ vacio }) => !vacio);
@@ -340,9 +346,12 @@ function refrescar() {
   mostrar(calcularGastos(EJEMPLO.trabajo, gastos), true);
 }
 
+// Los atajos son siempre por semana: "Cada día" son 7 veces.
 function marcarAtajo(fila) {
   fila.querySelectorAll("[data-veces]").forEach((boton) => {
-    boton.setAttribute("aria-pressed", boton.dataset.veces === fila.querySelector(".repeticion").value);
+    const elegido =
+      fila.querySelector(".cada").value === "semana" && boton.dataset.veces === fila.querySelector(".repeticion").value;
+    boton.setAttribute("aria-pressed", elegido);
   });
 }
 
@@ -379,6 +388,7 @@ porId("gastos").addEventListener("click", (evento) => {
   const fila = boton.closest("li");
   if (boton.dataset.veces) {
     fila.querySelector(".repeticion").value = boton.dataset.veces;
+    fila.querySelector(".cada").value = "semana";
     marcarAtajo(fila);
   } else {
     fila.remove();

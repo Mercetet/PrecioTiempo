@@ -112,27 +112,35 @@
           <h3></h3>
           <button type="button" class="quitar">Quitar</button>
         </div>
-        <label>Nombre <span class="opcional">(si querés)</span>
-          <input type="text" class="nombre" maxlength="40" placeholder="Café" autocomplete="off" />
-        </label>
         <div class="par">
+          <label>Nombre
+            <input type="text" class="nombre" maxlength="40" placeholder="Opcional" autocomplete="off" />
+          </label>
           <div>
             <label>¿Cuánto vale?
               <span class="pesos"><input type="number" class="producto" inputmode="decimal" min="0" step="any" placeholder="5000" /></span>
             </label>
             <p class="error error-producto"></p>
           </div>
+        </div>
+        <div class="par">
           <div>
-            <label>Veces al mes
+            <label>¿Cuántas veces?
               <input type="number" class="repeticion" inputmode="decimal" min="0" step="any" placeholder="1" />
             </label>
             <p class="error error-repeticion"></p>
           </div>
+          <label>¿Cada cuánto?
+            <select class="cada">
+              <option value="mes">Por mes</option>
+              <option value="semana">Por semana</option>
+            </select>
+          </label>
         </div>
         <div class="atajos" role="group" aria-label="Atajos de frecuencia">
-          <button type="button" data-veces="4">1 por semana</button>
-          <button type="button" data-veces="13">3 por semana</button>
-          <button type="button" data-veces="30">Cada día</button>
+          <button type="button" data-veces="1">1 por semana</button>
+          <button type="button" data-veces="3">3 por semana</button>
+          <button type="button" data-veces="7">Cada día</button>
         </div>
       </li>
     </template>
