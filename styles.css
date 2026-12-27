@@ -309,20 +309,23 @@ button {
   line-height: 1.25;
 }
 
-/* El borde punteado marca el sueldo entero; adentro va lo que queda, con el borde mordido. */
-.barra {
-  height: 56px;
-  margin-top: 12px;
-  border: 2px dashed #7fb59d;
-  border-radius: 12px;
-  overflow: hidden;
+.explicacion {
+  margin-top: 4px;
+  color: var(--verde-claro);
 }
 
-.barra div {
-  height: 100%;
-  background: var(--moneda);
-  -webkit-mask: radial-gradient(circle 9px at 100% 50%, transparent 95%, #000) 0 50% / 100% 17.4px;
-  mask: radial-gradient(circle 9px at 100% 50%, transparent 95%, #000) 0 50% / 100% 17.4px;
+.monedas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 72px));
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.monedas svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .montos {
@@ -330,7 +333,7 @@ button {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 20px;
-  margin-block: 10px 24px;
+  margin-block: 18px 20px;
 }
 
 .montos span {
@@ -345,18 +348,6 @@ button {
   display: block;
   color: #fff;
   font-size: 1.125rem;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .barra div {
-    animation: morder 0.6s ease-out;
-  }
-}
-
-@keyframes morder {
-  from {
-    width: 100%;
-  }
 }
 
 /* Pie */

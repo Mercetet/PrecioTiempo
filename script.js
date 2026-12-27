@@ -98,25 +98,56 @@ function mostrarResultado(datos, resultado, titulo) {
     <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>`;
 }
 
-// La barra entera es el sueldo del mes; la parte mordida es lo que se lleva el gasto.
+// El sueldo del mes son siempre 10 monedas, y la hormiga se come la parte que se lleva el gasto.
 function dibujarSueldo(sueldo, gasto) {
   const porcentaje = (gasto / sueldo) * 100;
-  const redondeado = Math.round(porcentaje).toLocaleString("es-AR");
+  let titulo, explicacion, montos;
 
   if (gasto >= sueldo) {
-    return `
-    <p class="mordisco">${gasto === sueldo ? "Se come todo tu sueldo" : "Cuesta más que todo tu sueldo"}</p>
-    <div class="barra" aria-hidden="true"></div>
-    <p class="montos"><span>Cobrás <b>${pesos(sueldo)}</b></span> <span>Gastás <b>${pesos(gasto)}</b></span></p>`;
+    const justo = gasto === sueldo;
+    titulo = justo ? "Se come todo tu sueldo" : "Cuesta más que todo tu sueldo";
+    explicacion = justo ? "la hormiga se las comería todas." : "la hormiga se las comería todas y pediría más.";
+    montos = [["Cobrás", sueldo], ["Gastás", gasto]];
+  } else {
+    const parte =
+      porcentaje < 1 ? "menos del 1" : porcentaje > 99 ? "más del 99" : "el " + Math.round(porcentaje);
+    titulo = `Se come ${parte} % de tu sueldo`;
+    explicacion = "la hormiga se comería la parte que falta.";
+    montos = [["Te quedan", sueldo - gasto], ["Se van", gasto]];
   }
 
-  // Siempre se ve un poco de cada parte, aunque una sea muy chica.
-  const queda = Math.min(96, Math.max(4, 100 - porcentaje));
-  const parte = porcentaje < 1 ? "menos del 1" : porcentaje > 99 ? "más del 99" : "el " + redondeado;
   return `
-    <p class="mordisco">Se come ${parte} % de tu sueldo</p>
-    <div class="barra" aria-hidden="true"><div style="width:${queda}%"></div></div>
-    <p class="montos"><span>Te quedan <b>${pesos(sueldo - gasto)}</b></span> <span>Se van <b>${pesos(gasto)}</b></span></p>`;
+    <p class="mordisco">${titulo}</p>
+    <p class="explicacion">Si tu sueldo fueran 10 monedas, ${explicacion}</p>
+    <div class="monedas" aria-hidden="true">${dibujarMonedas(10 - porcentaje / 10)}</div>
+    <p class="montos">${montos
+      .map(([texto, monto]) => `<span>${texto} <b>${pesos(monto)}</b></span>`)
+      .join(" ")}</p>`;
+}
+
+// "quedan" es la cantidad de monedas sin comer, con decimales: 8,5 son 8 enteras y una por la mitad.
+function dibujarMonedas(quedan) {
+  return Array.from({ length: 10 }, (_, i) => {
+    const resto = quedan - i;
+    if (resto >= 1) return dibujoMoneda("");
+    if (resto <= 0) return dibujoMoneda(null);
+    // El mordisco siempre se nota, aunque sea muy chico, y siempre deja algo de la moneda.
+    const x = Math.min(34, Math.max(10, resto * 40 + 3));
+    return dibujoMoneda(`M0 0H${x}a7 7 0 0 0 0 13.4a7 7 0 0 0 0 13.4a7 7 0 0 0 0 13.4H0Z`);
+  }).join("");
+}
+
+// corte: "" para la moneda entera, null si no queda nada, o el contorno de la parte que queda.
+function dibujoMoneda(corte) {
+  const hueco = `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#7fb59d" stroke-width="1.5" stroke-dasharray="4 4" />`;
+  const moneda = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" /><circle cx="20" cy="20" r="13.5" fill="none" stroke="#c98500" stroke-width="1.5" /><path d="M24.5 15.5c-.8-1.7-2.4-2.5-4.5-2.5-2.600 0-4.500 1.300-4.500 3.400 0 4.700 9.200 2.300 9.200 7.100 0 2.200-2 3.500-4.700 3.500-2.400 0-4.200-1-4.900-2.900M20 10.500v19" fill="none" stroke="#c98500" stroke-width="2.2" stroke-linecap="round" />`;
+  const contenido =
+    corte === null
+      ? hueco
+      : corte === ""
+        ? moneda
+        : `${hueco}<clipPath id="mordida"><path d="${corte}" /></clipPath><g clip-path="url(#mordida)">${moneda}</g>`;
+  return `<svg viewBox="0 0 40 40">${contenido}</svg>`;
 }
 
 function vaciarResultado() {
