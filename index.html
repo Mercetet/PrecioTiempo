@@ -22,15 +22,21 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <nav class="ancho" aria-label="Secciones">
+      <a href="#gastos-hormiga">Gastos hormiga</a>
+      <a href="#precio-por-hora">Precio por hora</a>
+      <a href="#calculadora-comun">Calculadora</a>
+    </nav>
+
     <header class="ancho">
       <img src="icono.png" alt="CoinBite" width="350" height="362" />
       <div>
-        <h1>¡Chau gastos hormiga!</h1>
-        <p>Calculá cuánto tiempo de trabajo te cuesta ese “pequeño” gasto.</p>
+        <h1 id="titulo">¡Chau gastos hormiga!</h1>
+        <p id="bajada">Calculá cuánto tiempo de trabajo te cuesta ese “pequeño” gasto.</p>
       </div>
     </header>
 
-    <main class="ancho">
+    <main class="ancho" id="principal">
       <form id="formulario" novalidate>
         <fieldset>
           <legend>Tu trabajo</legend>
@@ -61,11 +67,11 @@
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset id="gasto">
           <legend>Tu gasto hormiga</legend>
           <div class="campo">
             <label for="producto">¿Cuánto vale?</label>
-            <p class="ayuda" id="ayuda-producto">Un café, un snack, un taxi, cigarrillos… Con 0 ves cuánto ganás por hora.</p>
+            <p class="ayuda" id="ayuda-producto">Un café, un snack, un taxi, cigarrillos…</p>
             <div class="entrada pesos">
               <input type="number" id="producto" inputmode="decimal" min="0" step="any" placeholder="5000" aria-describedby="ayuda-producto error-producto" />
             </div>
@@ -94,12 +100,41 @@
       </section>
     </main>
 
+    <section class="ancho calculadora" id="calculadora" aria-label="Calculadora" hidden>
+      <div class="visor">
+        <p id="cuenta"></p>
+        <p id="pantalla" aria-live="polite">0</p>
+      </div>
+      <div class="teclas" id="teclas">
+        <button type="button" data-tecla="C" class="borrar" aria-label="Borrar todo">C</button>
+        <button type="button" data-tecla="⌫" class="borrar" aria-label="Borrar el último">⌫</button>
+        <button type="button" data-tecla="%" class="borrar" aria-label="Por ciento">%</button>
+        <button type="button" data-tecla="÷" class="operador" aria-label="Dividido">÷</button>
+        <button type="button" data-tecla="7">7</button>
+        <button type="button" data-tecla="8">8</button>
+        <button type="button" data-tecla="9">9</button>
+        <button type="button" data-tecla="×" class="operador" aria-label="Por">×</button>
+        <button type="button" data-tecla="4">4</button>
+        <button type="button" data-tecla="5">5</button>
+        <button type="button" data-tecla="6">6</button>
+        <button type="button" data-tecla="−" class="operador" aria-label="Menos">−</button>
+        <button type="button" data-tecla="1">1</button>
+        <button type="button" data-tecla="2">2</button>
+        <button type="button" data-tecla="3">3</button>
+        <button type="button" data-tecla="+" class="operador" aria-label="Más">+</button>
+        <button type="button" data-tecla="0" class="cero">0</button>
+        <button type="button" data-tecla="," aria-label="Coma">,</button>
+        <button type="button" data-tecla="=" class="igual" aria-label="Igual">=</button>
+      </div>
+    </section>
+
     <footer>
       <div class="ancho">
         <p>No guardamos ninguno de los datos que ingresás.</p>
-        <p>El resultado es aproximado.</p>
+        <p id="aviso">El resultado es aproximado.</p>
       </div>
     </footer>
     <script src="script.js"></script>
+    <script src="calculadora.js"></script>
   </body>
 </html>

@@ -67,6 +67,7 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
 }
 
 const CAMPOS = ["sueldo", "dias", "horas", "producto", "repeticion"];
+let seccion = "gastos-hormiga";
 const EJEMPLO = { sueldo: 1000000, dias: 5, horas: 8, producto: 5000, repeticion: 30 };
 
 const porId = (id) => document.getElementById(id);
@@ -84,13 +85,12 @@ function mostrarError(campo, mensaje) {
   if (campo) porId(campo).focus();
 }
 
-function mostrarPorHora({ sueldo, dias, horas }, { precioHora }) {
+function mostrarPorHora({ sueldo, dias, horas }, { precioHora }, titulo) {
   const numero = (n) => n.toLocaleString("es-AR");
-  porId("titulo-resultado").textContent = "Por cada hora de trabajo ganás";
+  porId("titulo-resultado").textContent = titulo;
   porId("total").innerHTML = `
     <p class="cifras por-hora"><span><strong>${pesosRedondos(precioHora)}</strong></span></p>
-    <p class="detalle">Cobrás ${pesos(sueldo)} al mes y trabajás ${numero(dias)} ${dias === 1 ? "día" : "días"} por semana, ${numero(horas)} ${horas === 1 ? "hora" : "horas"} por día.</p>
-    <p class="detalle">Poné el precio de un gasto para ver cuánto trabajo te cuesta.</p>`;
+    <p class="detalle">Cobrando ${pesos(sueldo)} al mes y trabajando ${numero(dias)} ${dias === 1 ? "día" : "días"} por semana, ${numero(horas)} ${horas === 1 ? "hora" : "horas"} por día.</p>`;
 }
 
 function mostrarResultado(datos, resultado, titulo) {
@@ -185,10 +185,24 @@ function vaciarResultado() {
   porId("total").innerHTML = "";
 }
 
-function calcular() {
+function mostrar(datos, resultado, esEjemplo) {
+  if (datos.producto === 0) {
+    mostrarPorHora(datos, resultado, esEjemplo ? "Un ejemplo: por hora ganás" : "Por cada hora de trabajo ganás");
+  } else {
+    mostrarResultado(datos, resultado, esEjemplo ? "Un ejemplo" : "Tu “pequeño” gasto te cuesta");
+  }
+}
+
+function leerDatos() {
   const datos = {};
   CAMPOS.forEach((id) => (datos[id] = leerNumero(id)));
+  // En "Precio por hora" no hay ningún gasto.
+  if (seccion === "precio-por-hora") datos.producto = 0;
+  return datos;
+}
 
+function calcular() {
+  const datos = leerDatos();
   const resultado = calcularTiempo(datos);
   if (resultado.error) {
     // No debe quedar a la vista un resultado que no corresponde a estos datos.
@@ -198,8 +212,7 @@ function calcular() {
   }
 
   mostrarError(null);
-  if (datos.producto === 0) mostrarPorHora(datos, resultado);
-  else mostrarResultado(datos, resultado, "Tu “pequeño” gasto te cuesta");
+  mostrar(datos, resultado, false);
 
   // En el celular el resultado queda abajo del formulario: lo traemos a la vista.
   const panel = porId("resultado");
@@ -229,4 +242,51 @@ document.querySelectorAll("[data-veces]").forEach((boton) => {
 porId("repeticion").addEventListener("input", marcarAtajo);
 marcarAtajo();
 
-mostrarResultado(EJEMPLO, calcularTiempo(EJEMPLO), "Un ejemplo");
+const SECCIONES = {
+  "gastos-hormiga": {
+    titulo: "¡Chau gastos hormiga!",
+    bajada: "Calculá cuánto tiempo de trabajo te cuesta ese “pequeño” gasto.",
+  },
+  "precio-por-hora": {
+    titulo: "Precio por hora",
+    bajada: "Calculá cuánto ganás por cada hora de trabajo.",
+  },
+  "calculadora-comun": {
+    titulo: "Calculadora",
+    bajada: "Para cualquier cuenta rápida.",
+  },
+};
+
+// La sección va en la dirección de la página (#precio-por-hora), así se puede compartir y volver atrás.
+function abrirSeccion() {
+  const pedida = location.hash.slice(1);
+  seccion = Object.hasOwn(SECCIONES, pedida) ? pedida : "gastos-hormiga";
+
+  porId("titulo").textContent = SECCIONES[seccion].titulo;
+  porId("bajada").textContent = SECCIONES[seccion].bajada;
+  document.querySelectorAll("nav a").forEach((enlace) => {
+    if (enlace.hash === "#" + seccion) enlace.setAttribute("aria-current", "page");
+    else enlace.removeAttribute("aria-current");
+  });
+
+  const esCalculadora = seccion === "calculadora-comun";
+  porId("principal").hidden = esCalculadora;
+  porId("calculadora").hidden = !esCalculadora;
+  porId("aviso").hidden = esCalculadora;
+  porId("gasto").hidden = seccion === "precio-por-hora";
+  if (esCalculadora) return;
+
+  // Si ya hay datos cargados, sirven para las dos secciones; si no, se muestra el ejemplo.
+  mostrarError(null);
+  const datos = leerDatos();
+  const resultado = calcularTiempo(datos);
+  if (!resultado.error) {
+    mostrar(datos, resultado, false);
+  } else {
+    const ejemplo = { ...EJEMPLO, producto: datos.producto === 0 ? 0 : EJEMPLO.producto };
+    mostrar(ejemplo, calcularTiempo(ejemplo), true);
+  }
+}
+
+addEventListener("hashchange", abrirSeccion);
+abrirSeccion();
