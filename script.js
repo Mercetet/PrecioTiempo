@@ -276,13 +276,27 @@ function monedaMordida(comido) {
     <g mask="url(#corte-cara)">${MONEDA}</g>`;
 }
 
+// El botón dice si el resultado que se ve corresponde a los datos cargados.
+function rotularBoton(texto) {
+  const boton = document.querySelector(".calcular");
+  boton.textContent = texto;
+  boton.classList.toggle("calculado", texto === "Calculado");
+}
+
+// Un cambio solo importa si ya había un resultado calculado.
+function avisarCambio() {
+  if (document.querySelector(".calcular.calculado")) rotularBoton("Calcular de nuevo");
+}
+
 function vaciarResultado() {
+  rotularBoton("Calcular");
   porId("titulo-resultado").textContent = "Completá tus datos para ver el resultado";
   porId("total").innerHTML = "";
 }
 
 function mostrar(resultado, esEjemplo) {
   const { trabajo, total, detalle } = resultado;
+  rotularBoton(esEjemplo ? "Calcular" : "Calculado");
   if (!detalle.length) {
     mostrarPorHora(trabajo, total, esEjemplo ? "Un ejemplo: por hora ganás" : "Por cada hora de trabajo ganás");
   } else {
@@ -382,8 +396,11 @@ porId("formulario").addEventListener("submit", (evento) => {
   calcular();
 });
 
+porId("formulario").addEventListener("input", avisarCambio);
+
 porId("agregar-gasto").addEventListener("click", () => {
   agregarGasto().querySelector(".nombre").focus();
+  avisarCambio();
 });
 
 porId("gastos").addEventListener("click", (evento) => {
@@ -391,18 +408,20 @@ porId("gastos").addEventListener("click", (evento) => {
   if (!boton) return;
   const fila = boton.closest("li");
   if (boton.dataset.veces) {
+    if (boton.getAttribute("aria-pressed") === "true") return;
     fila.querySelector(".repeticion").value = boton.dataset.veces;
     fila.dataset.cada = "semana";
     marcarFrecuencia(fila);
   } else if (boton.dataset.cada) {
+    if (boton.dataset.cada === fila.dataset.cada) return;
     fila.dataset.cada = boton.dataset.cada;
     marcarFrecuencia(fila);
   } else {
     fila.remove();
     numerarGastos();
-    refrescar();
     porId("agregar-gasto").focus();
   }
+  avisarCambio();
 });
 
 porId("gastos").addEventListener("input", (evento) => marcarFrecuencia(evento.target.closest("li")));

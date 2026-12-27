@@ -309,6 +309,10 @@ button {
   background: var(--arena);
 }
 
+.calcular.calculado {
+  background: var(--papel-verde);
+}
+
 .calcular:active {
   transform: translateY(2px);
 }
