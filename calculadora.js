@@ -1,4 +1,4 @@
-// Calculadora de la pestaña "Calculadora": cuánto pagarle a alguien que trabajó por horas.
+// Pestaña "Cuánto pagar": cuánto pagarle a alguien que trabajó por horas.
 const EJEMPLO_PAGO = {
   precio: 1000,
   horarios: [

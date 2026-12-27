@@ -202,8 +202,8 @@ function mostrar(datos, resultado, esEjemplo) {
 function leerDatos() {
   const datos = {};
   CAMPOS.forEach((id) => (datos[id] = leerNumero(id)));
-  // En "Precio por hora" no hay ningún gasto.
-  if (seccion === "precio-por-hora") datos.producto = 0;
+  // En "Cuánto gano" no hay ningún gasto.
+  if (seccion === "cuanto-gano") datos.producto = 0;
   return datos;
 }
 
@@ -251,19 +251,19 @@ marcarAtajo();
 const SECCIONES = {
   "gastos-hormiga": {
     titulo: "¡Chau gastos hormiga!",
-    bajada: "Calculá cuánto tiempo de trabajo te cuesta ese “pequeño” gasto.",
+    bajada: "Mirá cuánto trabajo te cuesta un gasto chico que repetís.",
   },
-  "precio-por-hora": {
-    titulo: "Precio por hora",
-    bajada: "Calculá cuánto ganás por cada hora de trabajo.",
+  "cuanto-gano": {
+    titulo: "Cuánto gano",
+    bajada: "Mirá cuánto ganás por hora según tu sueldo.",
   },
-  "pago-por-horas": {
-    titulo: "¿Cuánto le pago?",
-    bajada: "Calculá cuánto pagarle a alguien que trabajó por horas.",
+  "cuanto-pagar": {
+    titulo: "Cuánto pagar",
+    bajada: "Calculá cuánto pagarle a alguien por las horas que trabajó.",
   },
 };
 
-// La sección va en la dirección de la página (#precio-por-hora), así se puede compartir y volver atrás.
+// La sección va en la dirección de la página (#cuanto-gano), así se puede compartir y volver atrás.
 function abrirSeccion() {
   const pedida = location.hash.slice(1);
   seccion = Object.hasOwn(SECCIONES, pedida) ? pedida : "gastos-hormiga";
@@ -275,11 +275,11 @@ function abrirSeccion() {
     else enlace.removeAttribute("aria-current");
   });
 
-  const esPago = seccion === "pago-por-horas";
+  const esPago = seccion === "cuanto-pagar";
   porId("principal").hidden = esPago;
   porId("pago").hidden = !esPago;
   porId("aproximado").hidden = esPago;
-  porId("gasto").hidden = seccion === "precio-por-hora";
+  porId("gasto").hidden = seccion === "cuanto-gano";
   if (esPago) return;
 
   // Si ya hay datos cargados, sirven para las dos secciones; si no, se muestra el ejemplo.
