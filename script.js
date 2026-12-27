@@ -10,7 +10,7 @@ const leerNumero = (id) => leerCampo(document.getElementById(id));
 
 // Solo calcula: no toca la página.
 // Devuelve { error, campo } o { precioHora, gastoMensual, dias, horas, minutos }.
-// Con producto en 0 no hay gasto: sirve para saber solo cuánto se gana por hora.
+// Con producto en 0 no hay gasto: lo usa "Cuánto gano" para saber solo cuánto se gana por hora.
 // "dias" son jornadas de trabajo. Si dias, horas y minutos son 0, es menos de 1 minuto.
 function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
   // Sin repeticiones indicadas, el gasto cuenta como una vez al mes.
@@ -69,15 +69,20 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
 
 // Solo calcula: junta varios gastos, cada uno como { nombre, producto, repeticion }.
 // Devuelve { error, campo, gasto } o { trabajo, total, detalle }, con lo que cuesta cada uno en "detalle".
+// Sin gastos, el total sirve para saber cuánto se gana por hora.
 function calcularGastos(trabajo, gastos) {
   const detalle = [];
   for (const [i, gasto] of gastos.entries()) {
     const resultado = calcularTiempo({ ...trabajo, producto: gasto.producto, repeticion: gasto.repeticion });
     if (resultado.error) return { ...resultado, gasto: i };
-    if (resultado.gastoMensual > 0) detalle.push({ nombre: gasto.nombre, ...resultado });
+    if (gasto.producto === 0) {
+      return { error: "Ingresá un número mayor que cero.", campo: "producto", gasto: i };
+    }
+    detalle.push({ nombre: gasto.nombre, ...resultado });
   }
   const suma = detalle.reduce((total, { gastoMensual }) => total + gastoMensual, 0);
-  return { trabajo, detalle, total: calcularTiempo({ ...trabajo, producto: suma, repeticion: 1 }) };
+  const total = calcularTiempo({ ...trabajo, producto: suma, repeticion: 1 });
+  return total.error ? total : { trabajo, detalle, total };
 }
 
 const TRABAJO = ["sueldo", "dias", "horas"];
@@ -141,7 +146,7 @@ function mostrarPorHora({ sueldo, dias, horas }, { precioHora }, titulo) {
 }
 
 function mostrarResultado({ trabajo, total, detalle }, titulo) {
-  const { precioHora, gastoMensual, dias, horas, minutos } = total;
+  const { gastoMensual, dias, horas, minutos } = total;
 
   // Los tiempos en cero no se muestran, salvo que no haya nada más para mostrar.
   const partes = [
@@ -159,8 +164,7 @@ function mostrarResultado({ trabajo, total, detalle }, titulo) {
     <p class="detalle">de tu trabajo, todos los meses.</p>
     ${dibujarSueldo(trabajo.sueldo, gastoMensual, detalle.length > 1)}
     ${detalle.length > 1 ? listarGastos(detalle) : ""}
-    <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>
-    <p class="detalle">Ganás ${pesosRedondos(precioHora)} por hora.</p>`;
+    <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>`;
 }
 
 function listarGastos(detalle) {
@@ -246,7 +250,7 @@ function vaciarResultado() {
 
 function mostrar(resultado, esEjemplo) {
   const { trabajo, total, detalle } = resultado;
-  if (total.gastoMensual === 0) {
+  if (!detalle.length) {
     mostrarPorHora(trabajo, total, esEjemplo ? "Un ejemplo: por hora ganás" : "Por cada hora de trabajo ganás");
   } else {
     const titulo = detalle.length > 1 ? "Tus “pequeños” gastos te cuestan" : "Tu “pequeño” gasto te cuesta";
@@ -270,9 +274,9 @@ function leerGastos() {
 function resolverFormulario() {
   const trabajo = Object.fromEntries(TRABAJO.map((id) => [id, leerNumero(id)]));
   // En "Cuánto gano" no hay ningún gasto.
-  const gastos = seccion === "cuanto-gano" ? [{ nombre: "", producto: 0, repeticion: null }] : leerGastos();
+  const gastos = seccion === "cuanto-gano" ? [] : leerGastos();
   const resultado = calcularGastos(trabajo, gastos);
-  return resultado.error ? { ...resultado, fila: gastos[resultado.gasto].fila } : resultado;
+  return resultado.error ? { ...resultado, fila: gastos[resultado.gasto]?.fila } : resultado;
 }
 
 function calcular() {
