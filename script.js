@@ -117,6 +117,15 @@ function mostrarResultado(datos, resultado, titulo) {
   mostrarMonedas(datos, resultado);
 }
 
+// Con días enteros, cada fila de monedas es una semana. Con decimales (2,5 días) no llega a serlo.
+function textoSemanas(diasPorSemana, delMes) {
+  if (!Number.isInteger(diasPorSemana)) return "";
+  const fila = `Cada fila es una semana de ${diasPorSemana} ${diasPorSemana === 1 ? "día" : "días"}`;
+  return delMes % diasPorSemana === 0
+    ? fila + "."
+    : fila + "; la última queda incompleta porque el mes tiene un poco más de 4 semanas.";
+}
+
 // Cada moneda es un día de trabajo del mes. La hormiga se come los que se van en el gasto.
 function mostrarMonedas(datos, resultado) {
   const { dias, horas, minutos } = resultado;
@@ -124,19 +133,27 @@ function mostrarMonedas(datos, resultado) {
   const comidas = Math.min(dias, delMes);
   const mordida = comidas < delMes && horas + minutos > 0 ? 1 : 0;
 
+  porId("monedas").style.setProperty("--columnas", Math.ceil(datos.dias));
   porId("monedas").innerHTML = Array.from({ length: delMes }, (_, i) => {
     const tipo = i < comidas ? "comida" : i < comidas + mordida ? "mordida" : "entera";
     return `<svg style="--i:${i}" viewBox="0 0 40 40"><use href="#moneda-${tipo}" /></svg>`;
   }).join("");
 
-  const seFueTodo = comidas === delMes;
   porId("monedas").setAttribute(
     "aria-label",
     `De ${delMes} días de trabajo al mes, este gasto se lleva ${formatearTiempo(resultado)}.`
   );
-  porId("leyenda").textContent = seFueTodo
-    ? "Cada moneda es un día de trabajo del mes. Este gasto se los come todos."
-    : "Cada moneda es un día de trabajo del mes. Las que faltan se las comió este gasto.";
+  porId("leyenda").textContent = [
+    "Cada moneda es un día de trabajo del mes.",
+    comidas === delMes
+      ? "Este gasto se los come todos."
+      : comidas > 0
+        ? "Las punteadas se las comió este gasto."
+        : "La mordida es lo que se come este gasto.",
+    textoSemanas(datos.dias, delMes),
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 function vaciarResultado() {

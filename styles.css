@@ -293,13 +293,20 @@ button {
 }
 
 .mes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
   margin-top: 28px;
 }
 
 .monedas {
+  --columnas: 5;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
   gap: 8px;
+  width: calc(var(--columnas) * 48px - 8px);
+  max-width: 100%;
+  align-self: flex-start;
 }
 
 .monedas svg {
@@ -309,7 +316,7 @@ button {
 }
 
 #leyenda {
-  margin-top: 14px;
+  flex: 1 1 170px;
   color: var(--verde-claro);
   font-size: 0.9375rem;
 }
