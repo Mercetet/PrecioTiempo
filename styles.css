@@ -16,7 +16,7 @@
 
 body {
   margin: 0;
-  background: #fff;
+  background: #fffcec;
   color: var(--tinta);
   font: 400 1rem/1.5 "Rubik", system-ui, sans-serif;
 }
@@ -24,7 +24,6 @@ body {
 h1,
 h2,
 legend,
-.marca,
 .cifras strong {
   font-family: "Baloo 2", "Rubik", system-ui, sans-serif;
   font-weight: 800;
@@ -45,52 +44,28 @@ p {
   margin-inline: auto;
 }
 
-/* Portada */
+/* Encabezado */
 header {
-  background: var(--moneda);
-  border-bottom: 4px solid var(--borde);
-  overflow: hidden;
-}
-
-.portada {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-  align-items: end;
-  gap: 32px;
-}
-
-.titulo {
-  align-self: center;
-  padding-block: 28px;
-}
-
-.marca {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 1.375rem;
-  line-height: 1;
+  gap: 14px;
+  padding-top: 28px;
+}
+
+header img {
+  flex: none;
+  width: 56px;
+  height: auto;
 }
 
 h1 {
-  margin-top: 24px;
-  font-size: clamp(2.5rem, 6.2vw, 4.25rem);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  font-size: clamp(1.625rem, 4vw, 2.25rem);
+  line-height: 1.05;
 }
 
-.bajada {
-  margin-top: 14px;
-  max-width: 30em;
-  font-size: 1.125rem;
-}
-
-.hormiga {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-block: 24px -10px;
+header p {
+  margin-top: 4px;
+  color: #4c554f;
 }
 
 /* Formulario y resultado */
@@ -99,7 +74,7 @@ main {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   gap: 48px;
-  padding-block: 44px 64px;
+  padding-block: 40px 64px;
 }
 
 fieldset {
@@ -262,13 +237,22 @@ button {
 
 /* Resultado */
 .resultado {
-  position: sticky;
-  top: 24px;
+  position: relative;
+  margin-top: 48px;
   padding: 32px;
   border-radius: 24px;
   background: var(--verde);
   color: #fff;
   scroll-margin-top: 16px;
+}
+
+/* La hormiga está parada sobre el panel, al lado de las monedas que se come. */
+.hormiga {
+  position: absolute;
+  right: 24px;
+  bottom: calc(100% - 6px);
+  width: 170px;
+  height: auto;
 }
 
 .resultado:focus {
@@ -346,7 +330,7 @@ button {
 
 /* Pie */
 footer {
-  border-top: 2px solid #e3e6e3;
+  border-top: 2px solid #ebe5cb;
   color: #4c554f;
   font-size: 0.9375rem;
 }
@@ -360,39 +344,29 @@ footer .ancho {
 }
 
 @media (max-width: 760px) {
-  .portada {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+  header {
+    align-items: flex-start;
     gap: 12px;
+    padding-top: 16px;
+  }
+
+  header img {
+    width: 44px;
   }
 
   main {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    padding-block: 32px 40px;
+    gap: 136px;
+    padding-block: 24px 40px;
   }
 
   .resultado {
-    position: static;
+    margin-top: 0;
     padding: 24px 20px;
-  }
-}
-
-@media (max-width: 520px) {
-  .portada {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .titulo {
-    padding-block: 20px 0;
-  }
-
-  h1 {
-    margin-top: 16px;
+    scroll-margin-top: 124px;
   }
 
   .hormiga {
-    width: 62%;
-    margin: 4px 0 -8px auto;
+    width: 130px;
   }
 }

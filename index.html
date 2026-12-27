@@ -8,7 +8,7 @@
     <meta name="description" content="Calculadora visual para entender cuánto tiempo de trabajo representan tus gastos hormiga." />
     <meta name="keywords" content="gastos hormiga, ahorro, finanzas personales, coinbite, calculadora, gastos cotidianos, gastos, tiempo de trabajo, tiempo gastado, precio en tiempo" />
     <meta name="author" content="Mercedes Tetilla" />
-    <meta name="theme-color" content="#ffc51f" />
+    <meta name="theme-color" content="#fffcec" />
     <meta property="og:title" content="CoinBite - ¡Chau gastos hormiga!" />
     <meta property="og:description" content="Descubrí cuánto tiempo de trabajo estás gastando en esos pequeños consumos diarios." />
     <meta property="og:url" content="https://coinbite.vercel.app/" />
@@ -37,14 +37,11 @@
       </symbol>
     </svg>
 
-    <header>
-      <div class="ancho portada">
-        <div class="titulo">
-          <p class="marca"><img src="icono.png" alt="" width="40" height="41" />CoinBite</p>
-          <h1>¡Chau gastos hormiga!</h1>
-          <p class="bajada">Calculá cuánto tiempo de trabajo te está costando ese “pequeño” gasto.</p>
-        </div>
-        <img class="hormiga" src="hormiga.webp" alt="Una hormiga mordiendo una moneda" width="720" height="615" />
+    <header class="ancho">
+      <img src="icono.png" alt="CoinBite" width="350" height="362" />
+      <div>
+        <h1>¡Chau gastos hormiga!</h1>
+        <p>Calculá cuánto tiempo de trabajo te cuesta ese “pequeño” gasto.</p>
       </div>
     </header>
 
@@ -100,6 +97,7 @@
       </form>
 
       <section class="resultado" id="resultado" aria-labelledby="titulo-resultado" tabindex="-1">
+        <img class="hormiga" src="hormiga.webp" alt="" width="720" height="619" />
         <h2 id="titulo-resultado">Un ejemplo</h2>
         <div id="total" aria-live="polite"></div>
         <div class="mes">
