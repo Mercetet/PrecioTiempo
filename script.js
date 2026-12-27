@@ -17,7 +17,7 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
   for (const campo in datos) {
     if (!Number.isFinite(datos[campo])) {
       return {
-        error: "Por favor, ingresa valores numéricos válidos en todos los campos.",
+        error: "Ingresá un número.",
         campo,
       };
     }
@@ -26,7 +26,7 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
   for (const campo in datos) {
     if (datos[campo] <= 0) {
       return {
-        error: "Por favor, ingresa valores mayores que cero en todos los campos.",
+        error: "Ingresá un número mayor que cero.",
         campo,
       };
     }
@@ -75,29 +75,118 @@ function formatearTiempo({ dias, horas, minutos }) {
   return `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`;
 }
 
-function calcular() {
-  const total = document.getElementById("total");
-  // Si los datos nuevos no son válidos, no debe quedar a la vista el resultado anterior.
-  total.innerText = "";
+const CAMPOS = ["sueldo", "dias", "horas", "producto", "repeticion"];
+const EJEMPLO = { sueldo: 1000000, dias: 5, horas: 8, producto: 5000, repeticion: 20 };
 
-  const resultado = calcularTiempo({
-    sueldo: leerNumero("sueldo"),
-    dias: leerNumero("dias"),
-    horas: leerNumero("horas"),
-    producto: leerNumero("producto"),
-    repeticion: leerNumero("repeticion"),
+const porId = (id) => document.getElementById(id);
+const pesos = (n) => "$" + n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
+
+function mostrarError(campo, mensaje) {
+  CAMPOS.forEach((id) => {
+    const conError = id === campo;
+    porId(id).setAttribute("aria-invalid", conError);
+    porId("error-" + id).textContent = conError ? mensaje : "";
   });
+  if (campo) porId(campo).focus();
+}
 
+function mostrarResultado(datos, resultado, titulo) {
+  const { gastoMensual, dias, horas, minutos } = resultado;
+
+  // Los tiempos en cero no se muestran, salvo que no haya nada más para mostrar.
+  const partes = [
+    [dias, "día", "días"],
+    [horas, "hora", "horas"],
+    [minutos, "minuto", "minutos"],
+  ].filter(([n]) => n > 0);
+  if (!partes.length) partes.push(["<1", "minuto", "minuto"]);
+
+  const porcentaje = (gastoMensual / datos.sueldo) * 100;
+  const textoPorcentaje =
+    porcentaje < 1 ? "menos del 1" : "el " + Math.round(porcentaje).toLocaleString("es-AR");
+
+  porId("titulo-resultado").textContent = titulo;
+  porId("total").innerHTML = `
+    <p class="cifras">${partes
+      .map(([n, uno, varios]) => `<span><strong>${n.toLocaleString("es-AR")}</strong> ${n === 1 ? uno : varios}</span>`)
+      .join(" ")}</p>
+    <p class="detalle">de tu trabajo, todos los meses.</p>
+    <p class="detalle">Gastás ${pesos(gastoMensual)} por mes, ${textoPorcentaje} % de tu sueldo.</p>
+    <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>`;
+
+  mostrarMonedas(datos, resultado);
+}
+
+// Cada moneda es un día de trabajo del mes. La hormiga se come los que se van en el gasto.
+function mostrarMonedas(datos, resultado) {
+  const { dias, horas, minutos } = resultado;
+  const delMes = Math.max(1, Math.round(datos.dias * SEMANAS_POR_MES));
+  const comidas = Math.min(dias, delMes);
+  const mordida = comidas < delMes && horas + minutos > 0 ? 1 : 0;
+
+  porId("monedas").innerHTML = Array.from({ length: delMes }, (_, i) => {
+    const tipo = i < comidas ? "comida" : i < comidas + mordida ? "mordida" : "entera";
+    return `<svg style="--i:${i}" viewBox="0 0 40 40"><use href="#moneda-${tipo}" /></svg>`;
+  }).join("");
+
+  const seFueTodo = comidas === delMes;
+  porId("monedas").setAttribute(
+    "aria-label",
+    `De ${delMes} días de trabajo al mes, este gasto se lleva ${formatearTiempo(resultado)}.`
+  );
+  porId("leyenda").textContent = seFueTodo
+    ? "Cada moneda es un día de trabajo del mes. Este gasto se los come todos."
+    : "Cada moneda es un día de trabajo del mes. Las que faltan se las comió este gasto.";
+}
+
+function vaciarResultado() {
+  porId("titulo-resultado").textContent = "Completá tus datos para ver el resultado";
+  ["total", "monedas", "leyenda"].forEach((id) => (porId(id).innerHTML = ""));
+  porId("monedas").removeAttribute("aria-label");
+}
+
+function calcular() {
+  const datos = {};
+  CAMPOS.forEach((id) => (datos[id] = leerNumero(id)));
+
+  const resultado = calcularTiempo(datos);
   if (resultado.error) {
-    alert(resultado.error);
+    // No debe quedar a la vista un resultado que no corresponde a estos datos.
+    vaciarResultado();
+    mostrarError(resultado.campo, resultado.error);
     return;
   }
 
-  const gasto = resultado.gastoMensual.toLocaleString("es-AR", {
-    maximumFractionDigits: 2,
-  });
+  mostrarError(null);
+  porId("monedas").classList.add("nuevas");
+  mostrarResultado(datos, resultado, "Tu “pequeño” gasto te cuesta");
 
-  total.innerText = `Tu "pequeño" gasto cuesta $${gasto} al mes. Equivale a ${formatearTiempo(
-    resultado
-  )} de tu trabajo.`;
+  // En el celular el resultado queda abajo del formulario: lo traemos a la vista.
+  const panel = porId("resultado");
+  if (panel.getBoundingClientRect().bottom > window.innerHeight) {
+    const sinAnimacion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollIntoView({ behavior: sinAnimacion ? "auto" : "smooth", block: "start" });
+  }
 }
+
+function marcarAtajo() {
+  document.querySelectorAll("[data-veces]").forEach((boton) => {
+    boton.setAttribute("aria-pressed", boton.dataset.veces === porId("repeticion").value);
+  });
+}
+
+porId("formulario").addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  calcular();
+});
+
+document.querySelectorAll("[data-veces]").forEach((boton) => {
+  boton.addEventListener("click", () => {
+    porId("repeticion").value = boton.dataset.veces;
+    marcarAtajo();
+  });
+});
+porId("repeticion").addEventListener("input", marcarAtajo);
+marcarAtajo();
+
+mostrarResultado(EJEMPLO, calcularTiempo(EJEMPLO), "Un ejemplo");
