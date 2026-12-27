@@ -63,7 +63,7 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
 }
 
 const CAMPOS = ["sueldo", "dias", "horas", "producto", "repeticion"];
-const EJEMPLO = { sueldo: 1000000, dias: 5, horas: 8, producto: 5000, repeticion: 20 };
+const EJEMPLO = { sueldo: 1000000, dias: 5, horas: 8, producto: 5000, repeticion: 30 };
 
 const porId = (id) => document.getElementById(id);
 const pesos = (n) => "$" + n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
@@ -125,29 +125,42 @@ function dibujarSueldo(sueldo, gasto) {
       .join(" ")}</p>`;
 }
 
+const HUECO = `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#7fb59d" stroke-width="1.5" stroke-dasharray="4 4" />`;
+const MONEDA = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" /><circle cx="20" cy="20" r="13.5" fill="none" stroke="#c98500" stroke-width="1.5" /><path d="M24.5 15.5c-.8-1.7-2.4-2.5-4.5-2.5-2.6 0-4.5 1.3-4.5 3.4 0 4.7 9.2 2.3 9.2 7.1 0 2.2-2 3.5-4.7 3.5-2.4 0-4.2-1-4.9-2.9M20 10.5v19" fill="none" stroke="#c98500" stroke-width="2.2" stroke-linecap="round" />`;
+
 // "quedan" es la cantidad de monedas sin comer, con decimales: 8,5 son 8 enteras y una por la mitad.
 function dibujarMonedas(quedan) {
   return Array.from({ length: 10 }, (_, i) => {
     const resto = quedan - i;
-    if (resto >= 1) return dibujoMoneda("");
-    if (resto <= 0) return dibujoMoneda(null);
-    // El mordisco siempre se nota, aunque sea muy chico, y siempre deja algo de la moneda.
-    const x = Math.min(34, Math.max(10, resto * 40 + 3));
-    return dibujoMoneda(`M0 0H${x}a7 7 0 0 0 0 13.4a7 7 0 0 0 0 13.4a7 7 0 0 0 0 13.4H0Z`);
+    const dibujo = resto >= 1 ? MONEDA : resto <= 0 ? HUECO : monedaMordida(1 - resto);
+    return `<svg viewBox="0 0 40 40">${dibujo}</svg>`;
   }).join("");
 }
 
-// corte: "" para la moneda entera, null si no queda nada, o el contorno de la parte que queda.
-function dibujoMoneda(corte) {
-  const hueco = `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#7fb59d" stroke-width="1.5" stroke-dasharray="4 4" />`;
-  const moneda = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" /><circle cx="20" cy="20" r="13.5" fill="none" stroke="#c98500" stroke-width="1.5" /><path d="M24.5 15.5c-.8-1.7-2.4-2.5-4.5-2.5-2.600 0-4.500 1.300-4.500 3.400 0 4.700 9.200 2.300 9.200 7.100 0 2.200-2 3.500-4.700 3.500-2.400 0-4.200-1-4.900-2.900M20 10.500v19" fill="none" stroke="#c98500" stroke-width="2.2" stroke-linecap="round" />`;
-  const contenido =
-    corte === null
-      ? hueco
-      : corte === ""
-        ? moneda
-        : `${hueco}<clipPath id="mordida"><path d="${corte}" /></clipPath><g clip-path="url(#mordida)">${moneda}</g>`;
-  return `<svg viewBox="0 0 40 40">${contenido}</svg>`;
+// El mordisco entra desde arriba a la derecha y es más grande cuanto más se comió (de 0 a 1).
+// Siempre se nota, aunque sea muy chico, y siempre deja algo de la moneda.
+function monedaMordida(comido) {
+  const radio = 11 + 13 * comido;
+  const profundidad = 5 + 22 * comido;
+  const distancia = 18.5 + radio - profundidad;
+  const cx = 20 + distancia * Math.SQRT1_2;
+  const cy = 20 - distancia * Math.SQRT1_2;
+
+  // Las marcas de los dientes: círculos chicos sobre el borde del mordisco.
+  const dientes = [45, 75, 105, 135, 165, 195, 225]
+    .map((grados) => {
+      const a = (grados * Math.PI) / 180;
+      return `<circle cx="${cx + radio * Math.cos(a)}" cy="${cy + radio * Math.sin(a)}" r="4.5" />`;
+    })
+    .join("");
+  const mordisco = `<circle cx="${cx}" cy="${cy}" r="${radio}" />${dientes}`;
+  const mascara = (id, borde) =>
+    `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><rect width="40" height="40" fill="#fff" /><g stroke="#000" stroke-width="${borde}">${mordisco}</g></mask>`;
+
+  // Debajo de la cara amarilla asoma el borde naranja, como en el ícono de CoinBite.
+  return `${mascara("corte", 0)}${mascara("corte-cara", 4)}${HUECO}
+    <circle cx="20" cy="20" r="18.5" fill="#e07b1a" mask="url(#corte)" />
+    <g mask="url(#corte-cara)">${MONEDA}</g>`;
 }
 
 function vaciarResultado() {
