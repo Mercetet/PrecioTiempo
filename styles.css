@@ -1,5 +1,5 @@
 :root {
-  /* Los colores del billete de 100 dólares, más el dorado de las monedas. */
+  /* Los colores del billete de 100 dólares. */
   color-scheme: light;
   --papel: #fffcec;
   --papel-verde: #dfe4d1;
@@ -9,7 +9,7 @@
   --verde-gris: #7da391;
   --arena: #aa9a7e;
   --arena-clara: #e3d3b0;
-  --moneda: #ffc51f;
+  --dorado: #d9a441;
   --cobre: #8a4a12;
   --texto-suave: #43584c;
   --error: #a3200f;
@@ -386,7 +386,7 @@ button {
 /* La letra grabada es muy ancha: los montos largos se achican para entrar en un renglón. */
 .cifras strong {
   display: block;
-  color: var(--moneda);
+  color: var(--dorado);
   font-size: min(4rem, 88cqi / var(--largo, 2));
   line-height: 1.15;
 }
@@ -441,7 +441,7 @@ button {
 
 .montos b {
   display: block;
-  color: var(--moneda);
+  color: var(--dorado);
   font-size: 1.125rem;
 }
 
@@ -533,7 +533,7 @@ button {
 }
 
 .detalle-gastos b + b {
-  color: var(--moneda);
+  color: var(--dorado);
 }
 
 .detalle-gastos span {
