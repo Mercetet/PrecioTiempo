@@ -229,8 +229,8 @@ function mostrarSueldo(sueldo, gasto, sonVarios) {
       .join(" ")}</p>`;
 }
 
-const HUECO = `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#4f7a66" stroke-width="1.5" stroke-dasharray="4 4" />`;
-const MONEDA = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" stroke="#013a25" stroke-width="1.5" /><circle cx="20" cy="20" r="13.5" fill="none" stroke="#8a4a12" stroke-width="1.5" /><path d="M24.5 15.5c-.8-1.7-2.4-2.5-4.5-2.5-2.6 0-4.5 1.3-4.5 3.4 0 4.7 9.2 2.3 9.2 7.1 0 2.2-2 3.5-4.7 3.5-2.4 0-4.2-1-4.9-2.9M20 10.5v19" fill="none" stroke="#8a4a12" stroke-width="2.2" stroke-linecap="round" />`;
+const HUECO = `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#7da391" stroke-width="1.5" stroke-dasharray="4 4" />`;
+const MONEDA = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" /><circle cx="20" cy="20" r="13.5" fill="none" stroke="#8a4a12" stroke-width="1.5" /><path d="M24.5 15.5c-.8-1.7-2.4-2.5-4.5-2.5-2.6 0-4.5 1.3-4.5 3.4 0 4.7 9.2 2.3 9.2 7.1 0 2.2-2 3.5-4.7 3.5-2.4 0-4.2-1-4.9-2.9M20 10.5v19" fill="none" stroke="#8a4a12" stroke-width="2.2" stroke-linecap="round" />`;
 
 const MONEDAS_POR_FILA = 6;
 
