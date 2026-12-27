@@ -62,19 +62,6 @@ function calcularTiempo({ sueldo, dias, horas, producto, repeticion }) {
   };
 }
 
-function formatearTiempo({ dias, horas, minutos }) {
-  const partes = [];
-  if (dias > 0) partes.push(`${dias} ${dias === 1 ? "día" : "días"}`);
-  if (horas > 0) partes.push(`${horas} ${horas === 1 ? "hora" : "horas"}`);
-  if (minutos > 0) {
-    partes.push(`${minutos} ${minutos === 1 ? "minuto" : "minutos"}`);
-  }
-
-  if (partes.length === 0) return "menos de 1 minuto";
-  if (partes.length === 1) return partes[0];
-  return `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`;
-}
-
 const CAMPOS = ["sueldo", "dias", "horas", "producto", "repeticion"];
 const EJEMPLO = { sueldo: 1000000, dias: 5, horas: 8, producto: 5000, repeticion: 20 };
 
@@ -101,78 +88,40 @@ function mostrarResultado(datos, resultado, titulo) {
   ].filter(([n]) => n > 0);
   if (!partes.length) partes.push(["<1", "minuto", "minuto"]);
 
-  const porcentaje = (gastoMensual / datos.sueldo) * 100;
-  const textoPorcentaje =
-    porcentaje < 1 ? "menos del 1" : "el " + Math.round(porcentaje).toLocaleString("es-AR");
-
   porId("titulo-resultado").textContent = titulo;
   porId("total").innerHTML = `
     <p class="cifras">${partes
       .map(([n, uno, varios]) => `<span><strong>${n.toLocaleString("es-AR")}</strong> ${n === 1 ? uno : varios}</span>`)
       .join(" ")}</p>
     <p class="detalle">de tu trabajo, todos los meses.</p>
-    <p class="detalle">Gastás ${pesos(gastoMensual)} por mes, ${textoPorcentaje} % de tu sueldo.</p>
+    ${dibujarSueldo(datos.sueldo, gastoMensual)}
     <p class="detalle">En un año son ${pesos(gastoMensual * 12)}.</p>`;
-
-  mostrarMonedas(datos, resultado);
 }
 
-// Con días enteros, cada grupo de monedas es una semana. Con decimales (2,5 días) van todas juntas.
-function textoSemanas(diasPorSemana, delMes) {
-  if (!Number.isInteger(diasPorSemana)) return "";
-  const grupo = `Cada grupo es una semana de ${diasPorSemana} ${diasPorSemana === 1 ? "día" : "días"}`;
-  return delMes % diasPorSemana === 0
-    ? grupo + "."
-    : grupo + "; el último queda incompleto porque el mes tiene un poco más de 4 semanas.";
-}
+// La barra entera es el sueldo del mes; la parte mordida es lo que se lleva el gasto.
+function dibujarSueldo(sueldo, gasto) {
+  const porcentaje = (gasto / sueldo) * 100;
+  const redondeado = Math.round(porcentaje).toLocaleString("es-AR");
 
-// Cada moneda es un día de trabajo del mes. La hormiga se come los que se van en el gasto.
-function mostrarMonedas(datos, resultado) {
-  const { dias, horas, minutos } = resultado;
-  const delMes = Math.max(1, Math.round(datos.dias * SEMANAS_POR_MES));
-  const comidas = Math.min(dias, delMes);
-  const mordida = comidas < delMes && horas + minutos > 0 ? 1 : 0;
-
-  const monedas = Array.from({ length: delMes }, (_, i) => {
-    const tipo = i < comidas ? "comida" : i < comidas + mordida ? "mordida" : "entera";
-    return `<svg style="--i:${i}" viewBox="0 0 40 40"><use href="#moneda-${tipo}" /></svg>`;
-  });
-
-  const porSemana = Number.isInteger(datos.dias);
-  const porGrupo = porSemana ? datos.dias : delMes;
-  const grupos = [];
-  for (let i = 0; i < delMes; i += porGrupo) {
-    const grupo = monedas.slice(i, i + porGrupo);
-    grupos.push(`<div class="grupo" style="--monedas:${grupo.length}">${grupo.join("")}</div>`);
+  if (gasto >= sueldo) {
+    return `
+    <p class="mordisco">${gasto === sueldo ? "Se come todo tu sueldo" : "Cuesta más que todo tu sueldo"}</p>
+    <div class="barra" aria-hidden="true"></div>
+    <p class="montos"><span>Cobrás <b>${pesos(sueldo)}</b></span> <span>Gastás <b>${pesos(gasto)}</b></span></p>`;
   }
 
-  // Las semanas cortas van una al lado de la otra; las largas, una por fila.
-  porId("monedas").classList.toggle("una-por-fila", porSemana && datos.dias >= 4);
-  porId("monedas").classList.toggle("sin-semanas", !porSemana);
-  porId("monedas").style.setProperty("--dias", porGrupo);
-  porId("monedas").innerHTML = grupos.join("");
-
-  porId("monedas").setAttribute(
-    "aria-label",
-    `De ${delMes} días de trabajo al mes, este gasto se lleva ${formatearTiempo(resultado)}.`
-  );
-  porId("leyenda").textContent = [
-    "Cada moneda es un día de trabajo del mes.",
-    comidas === delMes
-      ? "Este gasto se los come todos."
-      : comidas > 0
-        ? "Las punteadas se las comió este gasto."
-        : "La mordida es lo que se come este gasto.",
-    textoSemanas(datos.dias, delMes),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  // Siempre se ve un poco de cada parte, aunque una sea muy chica.
+  const queda = Math.min(96, Math.max(4, 100 - porcentaje));
+  const parte = porcentaje < 1 ? "menos del 1" : porcentaje > 99 ? "más del 99" : "el " + redondeado;
+  return `
+    <p class="mordisco">Se come ${parte} % de tu sueldo</p>
+    <div class="barra" aria-hidden="true"><div style="width:${queda}%"></div></div>
+    <p class="montos"><span>Te quedan <b>${pesos(sueldo - gasto)}</b></span> <span>Se van <b>${pesos(gasto)}</b></span></p>`;
 }
 
 function vaciarResultado() {
   porId("titulo-resultado").textContent = "Completá tus datos para ver el resultado";
-  ["total", "monedas", "leyenda"].forEach((id) => (porId(id).innerHTML = ""));
-  porId("monedas").removeAttribute("aria-label");
+  porId("total").innerHTML = "";
 }
 
 function calcular() {
@@ -188,7 +137,6 @@ function calcular() {
   }
 
   mostrarError(null);
-  porId("monedas").classList.add("nuevas");
   mostrarResultado(datos, resultado, "Tu “pequeño” gasto te cuesta");
 
   // En el celular el resultado queda abajo del formulario: lo traemos a la vista.

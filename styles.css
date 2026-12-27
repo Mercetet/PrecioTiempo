@@ -35,10 +35,6 @@ p {
   margin: 0;
 }
 
-.simbolos {
-  position: absolute;
-}
-
 .ancho {
   width: min(1080px, 100% - 40px);
   margin-inline: auto;
@@ -264,7 +260,7 @@ button {
   scroll-margin-top: 16px;
 }
 
-/* La hormiga está parada sobre el panel, al lado de las monedas que se come. */
+/* La hormiga está parada sobre el panel. */
 .hormiga {
   position: absolute;
   right: 24px;
@@ -306,77 +302,60 @@ button {
   font-size: 1.0625rem;
 }
 
-.detalle + .detalle {
-  margin-top: 6px;
-}
-
-.mes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 24px;
+.mordisco {
   margin-top: 28px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-.monedas {
+/* El borde punteado marca el sueldo entero; adentro va lo que queda, con el borde mordido. */
+.barra {
+  height: 56px;
+  margin-top: 12px;
+  border: 2px dashed #7fb59d;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.barra div {
+  height: 100%;
+  background: var(--moneda);
+  -webkit-mask: radial-gradient(circle 9px at 100% 50%, transparent 95%, #000) 0 50% / 100% 17.4px;
+  mask: radial-gradient(circle 9px at 100% 50%, transparent 95%, #000) 0 50% / 100% 17.4px;
+}
+
+.montos {
   display: flex;
   flex-wrap: wrap;
-  align-self: flex-start;
-  gap: 8px;
-  max-width: 100%;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-block: 10px 24px;
 }
 
-.grupo {
-  display: grid;
-  grid-template-columns: repeat(var(--monedas), minmax(0, 36px));
-  gap: 6px;
-  max-width: 100%;
-  padding: 6px;
-  border-radius: 14px;
-  background: #0c4d35;
-}
-
-.una-por-fila {
-  width: calc(var(--dias) * 42px + 6px);
-}
-
-/* La última semana, incompleta, usa monedas del mismo tamaño que las demás. */
-.una-por-fila .grupo {
-  width: 100%;
-  grid-template-columns: repeat(var(--dias), minmax(0, 1fr));
-}
-
-.sin-semanas .grupo {
-  grid-template-columns: repeat(auto-fill, 36px);
-  width: 100%;
-}
-
-.sin-semanas {
-  width: 258px;
-}
-
-.monedas svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-#leyenda {
-  flex: 1 1 170px;
+.montos span {
   color: var(--verde-claro);
-  font-size: 0.9375rem;
+}
+
+.montos span:last-child {
+  text-align: right;
+}
+
+.montos b {
+  display: block;
+  color: #fff;
+  font-size: 1.125rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .monedas.nuevas svg {
-    animation: aparecer 0.25s ease-out backwards;
-    animation-delay: calc(var(--i) * 18ms);
+  .barra div {
+    animation: morder 0.6s ease-out;
   }
 }
 
-@keyframes aparecer {
+@keyframes morder {
   from {
-    transform: scale(0.4);
-    opacity: 0;
+    width: 100%;
   }
 }
 
