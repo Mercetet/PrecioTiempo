@@ -25,7 +25,7 @@
     <nav class="ancho" aria-label="Secciones">
       <a href="#gastos-hormiga">Gastos hormiga</a>
       <a href="#precio-por-hora">Precio por hora</a>
-      <a href="#calculadora-comun">Calculadora</a>
+      <a href="#pago-por-horas">Calculadora</a>
     </nav>
 
     <header class="ancho">
@@ -100,38 +100,46 @@
       </section>
     </main>
 
-    <section class="ancho calculadora" id="calculadora" aria-label="Calculadora" hidden>
-      <div class="visor">
-        <p id="cuenta"></p>
-        <p id="pantalla" aria-live="polite">0</p>
-      </div>
-      <div class="teclas" id="teclas">
-        <button type="button" data-tecla="C" class="borrar" aria-label="Borrar todo">C</button>
-        <button type="button" data-tecla="⌫" class="borrar" aria-label="Borrar el último">⌫</button>
-        <button type="button" data-tecla="%" class="borrar" aria-label="Por ciento">%</button>
-        <button type="button" data-tecla="÷" class="operador" aria-label="Dividido">÷</button>
-        <button type="button" data-tecla="7">7</button>
-        <button type="button" data-tecla="8">8</button>
-        <button type="button" data-tecla="9">9</button>
-        <button type="button" data-tecla="×" class="operador" aria-label="Por">×</button>
-        <button type="button" data-tecla="4">4</button>
-        <button type="button" data-tecla="5">5</button>
-        <button type="button" data-tecla="6">6</button>
-        <button type="button" data-tecla="−" class="operador" aria-label="Menos">−</button>
-        <button type="button" data-tecla="1">1</button>
-        <button type="button" data-tecla="2">2</button>
-        <button type="button" data-tecla="3">3</button>
-        <button type="button" data-tecla="+" class="operador" aria-label="Más">+</button>
-        <button type="button" data-tecla="0" class="cero">0</button>
-        <button type="button" data-tecla="," aria-label="Coma">,</button>
-        <button type="button" data-tecla="=" class="igual" aria-label="Igual">=</button>
-      </div>
-    </section>
+    <main class="ancho" id="pago" hidden>
+      <form id="formulario-pago" novalidate>
+        <div class="campo">
+          <label for="cobra">¿Cuánto cobra por hora?</label>
+          <div class="entrada pesos">
+            <input type="number" id="cobra" inputmode="decimal" min="0" step="any" placeholder="1000" aria-describedby="error-cobra" />
+          </div>
+          <p class="error" id="error-cobra"></p>
+        </div>
+
+        <h2>¿Cuándo trabajó?</h2>
+        <ol id="horarios"></ol>
+        <button type="button" class="agregar" id="agregar">+ Agregar horario</button>
+      </form>
+
+      <section class="resultado" aria-labelledby="titulo-pago">
+        <img class="hormiga" src="hormiga.webp" alt="" width="720" height="619" />
+        <h2 id="titulo-pago"></h2>
+        <div id="total-pago" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <template id="molde-horario">
+      <li>
+        <div class="encabezado">
+          <h3></h3>
+          <button type="button" class="quitar">Quitar</button>
+        </div>
+        <div class="par">
+          <label>Llegada <input type="time" class="llegada" /></label>
+          <label>Ida <input type="time" class="ida" /></label>
+        </div>
+        <p class="nota"></p>
+      </li>
+    </template>
 
     <footer>
       <div class="ancho">
         <p>No guardamos ninguno de los datos que ingresás.</p>
-        <p id="aviso">El resultado es aproximado.</p>
+        <p id="aproximado">El resultado es aproximado.</p>
       </div>
     </footer>
     <script src="script.js"></script>

@@ -71,7 +71,13 @@ let seccion = "gastos-hormiga";
 const EJEMPLO = { sueldo: 1000000, dias: 5, horas: 8, producto: 5000, repeticion: 30 };
 
 const porId = (id) => document.getElementById(id);
-const pesos = (n) => "$" + n.toLocaleString("es-AR", { maximumFractionDigits: 2 });
+// Los centavos van siempre con dos cifras: $1.016,67 o $444,50, pero $17.000.
+const pesos = (n) =>
+  "$" +
+  n.toLocaleString("es-AR", {
+    minimumFractionDigits: Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
 
 // Los centavos solo importan si el monto es chico.
 const pesosRedondos = (n) => pesos(n >= 100 ? Math.round(n) : n);
@@ -251,9 +257,9 @@ const SECCIONES = {
     titulo: "Precio por hora",
     bajada: "Calculá cuánto ganás por cada hora de trabajo.",
   },
-  "calculadora-comun": {
-    titulo: "Calculadora",
-    bajada: "Para cualquier cuenta rápida.",
+  "pago-por-horas": {
+    titulo: "¿Cuánto le pago?",
+    bajada: "Calculá cuánto pagarle a alguien que trabajó por horas.",
   },
 };
 
@@ -269,12 +275,12 @@ function abrirSeccion() {
     else enlace.removeAttribute("aria-current");
   });
 
-  const esCalculadora = seccion === "calculadora-comun";
-  porId("principal").hidden = esCalculadora;
-  porId("calculadora").hidden = !esCalculadora;
-  porId("aviso").hidden = esCalculadora;
+  const esPago = seccion === "pago-por-horas";
+  porId("principal").hidden = esPago;
+  porId("pago").hidden = !esPago;
+  porId("aproximado").hidden = esPago;
   porId("gasto").hidden = seccion === "precio-por-hora";
-  if (esCalculadora) return;
+  if (esPago) return;
 
   // Si ya hay datos cargados, sirven para las dos secciones; si no, se muestra el ejemplo.
   mostrarError(null);

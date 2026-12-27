@@ -56,8 +56,7 @@ nav {
   background: #fff;
 }
 
-nav.ancho,
-.calculadora.ancho {
+nav.ancho {
   margin-inline: max(20px, (100% - 1080px) / 2);
 }
 
@@ -398,85 +397,80 @@ button {
   font-size: 1.125rem;
 }
 
-/* Calculadora */
-.calculadora {
-  max-width: 400px;
-  padding-block: 24px 48px;
+/* Calculadora de pago por horas */
+#formulario-pago h2 {
+  margin-top: 32px;
+  font-size: 1.625rem;
+  line-height: 1.1;
 }
 
-.visor {
-  padding: 16px 20px;
-  border-radius: 20px;
-  background: var(--verde);
-  color: #fff;
-  text-align: right;
+#horarios {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-#cuenta {
-  min-height: 1.5em;
-  color: var(--verde-claro);
-  overflow-wrap: anywhere;
+#horarios li {
+  margin-top: 12px;
+  padding: 10px 14px 14px;
+  border: 2px solid #ddd6b8;
+  border-radius: 16px;
 }
 
-#pantalla {
-  min-height: 3.5rem;
-  color: var(--moneda);
-  font: 800 3rem/3.5rem "Baloo 2", "Rubik", system-ui, sans-serif;
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
 }
 
-#pantalla.larga {
-  font-size: 2rem;
+.encabezado h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
-#pantalla.muy-larga {
-  font-size: 1.375rem;
+.quitar {
+  min-height: 44px;
+  margin-right: -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--error);
 }
 
-.teclas {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 14px;
+.quitar:hover {
+  text-decoration: underline;
 }
 
-.teclas button {
-  min-height: 60px;
-  border: 2px solid var(--borde);
+#horarios .par {
+  gap: 12px;
+  margin-top: 0;
+}
+
+.nota:not(:empty) {
+  margin-top: 10px;
+}
+
+.agregar {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  border: 2px dashed var(--borde);
   border-radius: 14px;
   background: #fff;
-  font-size: 1.5rem;
-  touch-action: manipulation;
+  font-weight: 700;
 }
 
-.teclas button:hover {
+.agregar:hover {
   background: #f4f0dc;
 }
 
-.teclas button:active {
-  transform: translateY(2px);
-}
-
-.teclas .cero {
-  grid-column: span 2;
-}
-
-.teclas .borrar {
-  background: #ece6cc;
-}
-
-.teclas .operador {
-  background: var(--verde);
-  color: #fff;
-}
-
-.teclas .operador:hover {
-  background: #0c4d35;
-}
-
-.teclas .igual,
-.teclas .igual:hover {
-  background: var(--moneda);
-  font-weight: 700;
+.aviso-pago {
+  margin-top: 14px;
+  color: var(--moneda);
+  font-weight: 500;
 }
 
 /* Pie */
@@ -495,6 +489,16 @@ footer .ancho {
 }
 
 @media (max-width: 374px) {
+  #horarios input {
+    padding: 0 8px;
+    font-size: 1rem;
+  }
+
+  /* Sin el relojito entra la hora completa; al tocar el campo se abre igual. */
+  #horarios input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
   nav.ancho {
     width: calc(100% - 16px);
     margin-inline: 8px;
