@@ -26,7 +26,7 @@ Esta herramienta convierte tus gastos recurrentes en **tiempo de trabajo equival
 
 Ingresás:
 - Tu sueldo mensual  
-- Cantidad de días que trabajas al mes
+- Cantidad de días que trabajás por semana
 - Cantidad de horas que trabajás por dia  
 - El costo del producto  
 - Cuántas veces lo comprás al mes
@@ -39,7 +39,7 @@ Y el sistema te devuelve:
 
 ## Cómo usarlo:
 
-Metete al link de la pagina: 
+Metete al link de la página: https://coinbite.vercel.app/
 
 ---
 
