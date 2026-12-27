@@ -58,13 +58,19 @@
           </div>
           <div class="par">
             <div class="campo">
-              <label for="dias">¿Cuántos días por semana trabajás?</label>
-              <input type="number" id="dias" inputmode="decimal" min="0" max="7" step="any" placeholder="5" aria-describedby="error-dias" />
+              <label for="dias">¿Cuántos días trabajás?</label>
+              <div class="unidad">
+                <input type="number" id="dias" inputmode="decimal" min="0" max="7" step="any" placeholder="5" aria-describedby="unidad-dias error-dias" />
+                <span id="unidad-dias">por semana</span>
+              </div>
               <p class="error" id="error-dias"></p>
             </div>
             <div class="campo">
-              <label for="horas">¿Cuántas horas por día?</label>
-              <input type="number" id="horas" inputmode="decimal" min="0" max="24" step="any" placeholder="8" aria-describedby="error-horas" />
+              <label for="horas">¿Cuántas horas trabajás?</label>
+              <div class="unidad">
+                <input type="number" id="horas" inputmode="decimal" min="0" max="24" step="any" placeholder="8" aria-describedby="unidad-horas error-horas" />
+                <span id="unidad-horas">por día</span>
+              </div>
               <p class="error" id="error-horas"></p>
             </div>
           </div>

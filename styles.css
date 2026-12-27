@@ -162,6 +162,24 @@ input::placeholder {
   line-height: 52px;
 }
 
+.unidad {
+  position: relative;
+}
+
+.unidad span {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  color: #4c554f;
+  font-size: 0.875rem;
+  line-height: 52px;
+  pointer-events: none;
+}
+
+.unidad input {
+  padding-right: 86px;
+}
+
 .pesos input {
   padding-left: 36px;
 }
@@ -300,13 +318,40 @@ button {
 }
 
 .monedas {
-  --columnas: 5;
-  display: grid;
-  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
-  gap: 8px;
-  width: calc(var(--columnas) * 48px - 8px);
-  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
   align-self: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.grupo {
+  display: grid;
+  grid-template-columns: repeat(var(--monedas), minmax(0, 36px));
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: 14px;
+  background: #0c4d35;
+}
+
+.una-por-fila {
+  width: calc(var(--dias) * 42px + 6px);
+}
+
+/* La última semana, incompleta, usa monedas del mismo tamaño que las demás. */
+.una-por-fila .grupo {
+  width: 100%;
+  grid-template-columns: repeat(var(--dias), minmax(0, 1fr));
+}
+
+.sin-semanas .grupo {
+  grid-template-columns: repeat(auto-fill, 36px);
+  width: 100%;
+}
+
+.sin-semanas {
+  width: 258px;
 }
 
 .monedas svg {

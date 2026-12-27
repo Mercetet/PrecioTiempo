@@ -117,13 +117,13 @@ function mostrarResultado(datos, resultado, titulo) {
   mostrarMonedas(datos, resultado);
 }
 
-// Con días enteros, cada fila de monedas es una semana. Con decimales (2,5 días) no llega a serlo.
+// Con días enteros, cada grupo de monedas es una semana. Con decimales (2,5 días) van todas juntas.
 function textoSemanas(diasPorSemana, delMes) {
   if (!Number.isInteger(diasPorSemana)) return "";
-  const fila = `Cada fila es una semana de ${diasPorSemana} ${diasPorSemana === 1 ? "día" : "días"}`;
+  const grupo = `Cada grupo es una semana de ${diasPorSemana} ${diasPorSemana === 1 ? "día" : "días"}`;
   return delMes % diasPorSemana === 0
-    ? fila + "."
-    : fila + "; la última queda incompleta porque el mes tiene un poco más de 4 semanas.";
+    ? grupo + "."
+    : grupo + "; el último queda incompleto porque el mes tiene un poco más de 4 semanas.";
 }
 
 // Cada moneda es un día de trabajo del mes. La hormiga se come los que se van en el gasto.
@@ -133,11 +133,24 @@ function mostrarMonedas(datos, resultado) {
   const comidas = Math.min(dias, delMes);
   const mordida = comidas < delMes && horas + minutos > 0 ? 1 : 0;
 
-  porId("monedas").style.setProperty("--columnas", Math.ceil(datos.dias));
-  porId("monedas").innerHTML = Array.from({ length: delMes }, (_, i) => {
+  const monedas = Array.from({ length: delMes }, (_, i) => {
     const tipo = i < comidas ? "comida" : i < comidas + mordida ? "mordida" : "entera";
     return `<svg style="--i:${i}" viewBox="0 0 40 40"><use href="#moneda-${tipo}" /></svg>`;
-  }).join("");
+  });
+
+  const porSemana = Number.isInteger(datos.dias);
+  const porGrupo = porSemana ? datos.dias : delMes;
+  const grupos = [];
+  for (let i = 0; i < delMes; i += porGrupo) {
+    const grupo = monedas.slice(i, i + porGrupo);
+    grupos.push(`<div class="grupo" style="--monedas:${grupo.length}">${grupo.join("")}</div>`);
+  }
+
+  // Las semanas cortas van una al lado de la otra; las largas, una por fila.
+  porId("monedas").classList.toggle("una-por-fila", porSemana && datos.dias >= 4);
+  porId("monedas").classList.toggle("sin-semanas", !porSemana);
+  porId("monedas").style.setProperty("--dias", porGrupo);
+  porId("monedas").innerHTML = grupos.join("");
 
   porId("monedas").setAttribute(
     "aria-label",
