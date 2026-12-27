@@ -229,8 +229,8 @@ function mostrarSueldo(sueldo, gasto, sonVarios) {
       .join(" ")}</p>`;
 }
 
-const HUECO = `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#7da391" stroke-width="1.5" stroke-dasharray="4 4" />`;
-const MONEDA = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" /><circle cx="20" cy="20" r="13.5" fill="none" stroke="#8a4a12" stroke-width="1.5" /><path d="M24.5 15.5c-.8-1.7-2.4-2.5-4.5-2.5-2.6 0-4.5 1.3-4.5 3.4 0 4.7 9.2 2.3 9.2 7.1 0 2.2-2 3.5-4.7 3.5-2.4 0-4.2-1-4.9-2.9M20 10.5v19" fill="none" stroke="#8a4a12" stroke-width="2.2" stroke-linecap="round" />`;
+const HUECO = `<circle cx="20" cy="20" r="17.5" fill="none" stroke="#4f7a66" stroke-width="1.5" stroke-dasharray="4 4" />`;
+const MONEDA = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" stroke="#013a25" stroke-width="1.5" /><circle cx="20" cy="20" r="13.5" fill="none" stroke="#8a4a12" stroke-width="1.5" /><path d="M24.5 15.5c-.8-1.7-2.4-2.5-4.5-2.5-2.6 0-4.5 1.3-4.5 3.4 0 4.7 9.2 2.3 9.2 7.1 0 2.2-2 3.5-4.7 3.5-2.4 0-4.2-1-4.9-2.9M20 10.5v19" fill="none" stroke="#8a4a12" stroke-width="2.2" stroke-linecap="round" />`;
 
 const MONEDAS_POR_FILA = 6;
 
@@ -302,7 +302,7 @@ function leerGastos() {
     fila,
     nombre: fila.querySelector(".nombre").value.trim() || `Gasto ${i + 1}`,
     producto: leerCampo(fila.querySelector(".producto")),
-    repeticion: vecesPorMes(leerCampo(fila.querySelector(".repeticion")), fila.querySelector(".cada").value),
+    repeticion: vecesPorMes(leerCampo(fila.querySelector(".repeticion")), fila.dataset.cada),
     vacio: [...fila.querySelectorAll("input")].every((campo) => campo.value === "" && !campo.validity.badInput),
   }));
   const cargados = gastos.filter(({ vacio }) => !vacio);
@@ -346,11 +346,15 @@ function refrescar() {
   mostrar(calcularGastos(EJEMPLO.trabajo, gastos), true);
 }
 
+// Marca el botón elegido (por semana o al mes) y el atajo que coincide, si hay uno.
 // Los atajos son siempre por semana: "Cada día" son 7 veces.
-function marcarAtajo(fila) {
+function marcarFrecuencia(fila) {
+  fila.querySelectorAll("button[data-cada]").forEach((boton) => {
+    boton.setAttribute("aria-pressed", boton.dataset.cada === fila.dataset.cada);
+  });
   fila.querySelectorAll("[data-veces]").forEach((boton) => {
     const elegido =
-      fila.querySelector(".cada").value === "semana" && boton.dataset.veces === fila.querySelector(".repeticion").value;
+      fila.dataset.cada === "semana" && boton.dataset.veces === fila.querySelector(".repeticion").value;
     boton.setAttribute("aria-pressed", elegido);
   });
 }
@@ -368,7 +372,7 @@ function numerarGastos() {
 function agregarGasto() {
   const fila = porId("molde-gasto").content.firstElementChild.cloneNode(true);
   porId("gastos").append(fila);
-  marcarAtajo(fila);
+  marcarFrecuencia(fila);
   numerarGastos();
   return fila;
 }
@@ -388,8 +392,11 @@ porId("gastos").addEventListener("click", (evento) => {
   const fila = boton.closest("li");
   if (boton.dataset.veces) {
     fila.querySelector(".repeticion").value = boton.dataset.veces;
-    fila.querySelector(".cada").value = "semana";
-    marcarAtajo(fila);
+    fila.dataset.cada = "semana";
+    marcarFrecuencia(fila);
+  } else if (boton.dataset.cada) {
+    fila.dataset.cada = boton.dataset.cada;
+    marcarFrecuencia(fila);
   } else {
     fila.remove();
     numerarGastos();
@@ -398,7 +405,7 @@ porId("gastos").addEventListener("click", (evento) => {
   }
 });
 
-porId("gastos").addEventListener("input", (evento) => marcarAtajo(evento.target.closest("li")));
+porId("gastos").addEventListener("input", (evento) => marcarFrecuencia(evento.target.closest("li")));
 
 agregarGasto();
 

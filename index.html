@@ -108,7 +108,7 @@
     </main>
 
     <template id="molde-gasto">
-      <li>
+      <li data-cada="mes">
         <div class="encabezado">
           <h3></h3>
           <button type="button" class="quitar">Quitar</button>
@@ -124,19 +124,17 @@
             <p class="error error-producto"></p>
           </div>
         </div>
-        <div class="par">
+        <div class="par frecuencia">
           <div>
             <label>¿Cuántas veces?
               <input type="number" class="repeticion" inputmode="decimal" min="0" step="any" placeholder="1" />
             </label>
             <p class="error error-repeticion"></p>
           </div>
-          <label>¿Cada cuánto?
-            <select class="cada">
-              <option value="mes">Por mes</option>
-              <option value="semana">Por semana</option>
-            </select>
-          </label>
+          <div class="cada" role="group" aria-label="¿Cada cuánto?">
+            <button type="button" data-cada="semana">Por semana</button>
+            <button type="button" data-cada="mes">Al mes</button>
+          </div>
         </div>
         <div class="atajos" role="group" aria-label="Atajos de frecuencia">
           <button type="button" data-veces="1">1 por semana</button>
