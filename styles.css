@@ -101,15 +101,25 @@ header {
   padding-top: 28px;
 }
 
-/* La moneda se mide en "em" para que siempre tenga el alto del nombre. En el celular ocupan todo el ancho. */
+/* La moneda se mide en "em" para que siempre tenga el alto del nombre. */
 header .marca {
   display: flex;
   align-items: flex-start;
-  gap: 0.2em;
+  gap: 0.16em;
   margin-top: 0;
   color: var(--verde);
-  font-size: min(3.75rem, (100vw - 40px) / 9.4);
+  font-size: min(4.5rem, (100vw - 40px) / 6.6);
   line-height: 1;
+}
+
+/* La letra grabada es muy ancha: se angosta sin perder altura. El margen descuenta el ancho que sobra. */
+.marca span {
+  flex: none;
+  width: 8.05em;
+  margin-right: -2.98em;
+  letter-spacing: -0.02em;
+  transform: scaleX(0.63);
+  transform-origin: left;
 }
 
 .marca img {
