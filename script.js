@@ -235,10 +235,11 @@ const MONEDA = `<circle cx="20" cy="20" r="18.5" fill="#ffc51f" stroke="#013a25"
 const MONEDAS_POR_FILA = 6;
 
 // "quedan" es la cantidad de monedas sin comer, con decimales: 8,5 son 8 enteras y una por la mitad.
+// Primero van las comidas, después la mordida y al final las que quedan.
 // Las filas se reparten parejas: 22 monedas son 6, 6, 5 y 5, y no 6, 6, 6 y 4.
 function dibujarMonedas(cantidad, quedan) {
   const monedas = Array.from({ length: cantidad }, (_, i) => {
-    const resto = quedan - i;
+    const resto = quedan - (cantidad - 1 - i);
     const dibujo = resto >= 1 ? MONEDA : resto <= 0 ? HUECO : monedaMordida(1 - resto);
     return `<svg viewBox="0 0 40 40">${dibujo}</svg>`;
   });
